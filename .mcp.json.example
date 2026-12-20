@@ -1,0 +1,13 @@
+{
+  "_comment": "RHOKP MCP servers for Claude Code (project scope). Allowed by D19. Copy to .mcp.json and replace rhokp-host. Search is an optional lookup only (D11). CVE and errata are later (D15): add rhokp-security then. Verify /mcp/product in phase 0.",
+  "mcpServers": {
+    "rhokp-search": {
+      "type": "http",
+      "url": "http://rhokp-host:8080/mcp"
+    },
+    "rhokp-product": {
+      "type": "http",
+      "url": "http://rhokp-host:8080/mcp/product"
+    }
+  }
+}

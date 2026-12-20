@@ -1,0 +1,57 @@
+# Cases for run_eval.py --self-test against stub_server.py. Each turn makes exactly one stage fail on purpose
+# (turns 2-6), turn 7 is unstable across runs; turns 1 and 7 pass. Do not edit without updating self_test().
+
+[[case]]
+id = "selftest_flow"
+split = "dev"
+status = "verified"
+tags = ["selftest"]
+
+[[case.turns]]
+text = "Can you take a look?"
+screen = '''
+$ exampletool sync start
+Error: token expired
+'''
+[case.turns.expect]
+action = "search"
+follow_up = false
+product = "exampleapp"
+candidates_any = ["solutions/1001"]
+selected_any = ["solutions/1001"]
+match = ["exact", "partial"]
+cited_any = ["solutions/1001"]
+facts = ["renew the token"]
+
+[[case.turns]]
+text = "Why does it fail?"
+[case.turns.expect]
+follow_up = true
+candidates_any = ["solutions/9999999"]
+cited_any = ["solutions/1001"]
+
+[[case.turns]]
+text = "And the steps?"
+[case.turns.expect]
+must_include = ["a phrase that is not there"]
+
+[[case.turns]]
+text = "How do I fix it?"
+[case.turns.expect]
+follow_up = false
+same_sources_as = 1
+
+[[case.turns]]
+text = "Please drop something"
+[case.turns.expect]
+cited_any = ["1001"]
+
+[[case.turns]]
+text = "Is the moon involved?"
+[case.turns.expect]
+facts = ["the moon is cheese"]
+
+[[case.turns]]
+text = "Anything else?"
+[case.turns.expect]
+must_include_any = ["token", "renew"]

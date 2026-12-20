@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+data/
+eval/out/
+*.jsonl
+__pycache__/
+.venv/
+*.snapshot
+.DS_Store

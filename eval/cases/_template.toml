@@ -1,0 +1,35 @@
+# Template (files starting with "_" are not loaded). One file can hold many cases. Every key in [case.turns.expect]
+# is optional: check only what the turn is about. doc ids are URL paths: "solutions/7131635",
+# "documentation/en-us/<product>/<version>/html-single/<title>"; a part of it is enough ("7131635").
+
+[[case]]
+id = "unique_id"                 # letters, digits, _
+split = "dev"                    # dev (tune on it) | test (confirm only, never tune)
+status = "verified"              # draft (not run unless --include-drafts) | verified
+tags = ["screen", "multi-turn"]  # free labels, select with --tags
+source = "transcript 2026-12-18" # where the case came from (a URL for generated cases)
+
+[[case.turns]]
+text = "What the user says or types"
+screen = '''
+optional: the screen text, shared from this turn on ("" stops sharing)
+'''
+[case.turns.expect]
+action = "search"                # search | no_search | clarify            (plan)
+follow_up = false                # true: about the current topic           (plan)
+product = "OpenShift"            # part of the planner's product           (plan)
+version = "4.16"                 #                                         (plan)
+candidates_any = ["solutions/1001"]   # one of them in the search candidates (retrieval)
+selected_any = ["solutions/1001"]     # one of them selected                 (selection)
+match = ["exact"]                # exact | partial | none | no_search      (selection)
+cited_any = ["1001"]             # one of them in the answer's sources      (answer)
+cited_all = []                   # all of them cited                        (answer)
+cited_none = []                  # none of them cited                       (answer)
+same_sources_as = 1              # same cited set as turn 1 of this run     (answer)
+must_include_any = ["typo", "misspel"]   # at least one (any case)          (answer)
+must_include = []                # every one                                (answer)
+must_not_include = []            # none                                     (answer)
+max_speech_sentences = 2         #                                          (answer)
+max_dropped = 0                  # items the verifier dropped               (grounding)
+facts = ["key fact 1"]           # for the LLM judge (--judge)              (judge)
+reference = ""                   # optional reference answer for the judge  (judge)

@@ -1,0 +1,112 @@
+# The v1 live run of 2026-12-18 (x509 screen, MaaS questions, curl screen, pod screen) as a v2 case.
+# status = "draft": the user must confirm the expectations marked TO VERIFY, then set status = "verified".
+
+[[case]]
+id = "flow_v1"
+split = "dev"
+status = "draft"
+tags = ["screen", "multi-turn", "topic-switch", "from-v1"]
+source = "v1 transcript 2026-12-18"
+
+[[case.turns]]
+text = "Can you take a look?"
+screen = '''
+[user@host ~]$ podman pull registry-l1.example.com/app:1.0
+Trying to pull registry-l1.example.com/app:1.0...
+Error: initializing source docker://registry-l1.example.com/app:1.0: pinging container registry registry-l1.example.com: Get "https://registry-l1.example.com/v2/": tls: failed to verify certificate: x509: certificate signed by unknown authority
+(base) rralhan@rralhan-mac test %
+'''
+[case.turns.expect]
+action = "search"
+follow_up = false
+candidates_any = ["solutions/7131635"]
+selected_any = ["solutions/7131635"]
+cited_any = ["7131635"]
+facts = ["copy the registry's root CA certificate to /etc/containers/certs.d/<registry host>/ca.crt", "the file must be named ca.crt", "retry the pull"]
+
+[[case.turns]]
+text = "Why does it fail?"
+[case.turns.expect]
+follow_up = true
+cited_any = ["7131635"]
+facts = ["Podman trusts only certificates signed by CAs in the system trust store", "the registry uses a self-signed or internal CA certificate"]
+
+[[case.turns]]
+text = "How do I fix it?"
+[case.turns.expect]
+follow_up = true
+cited_any = ["7131635"]
+same_sources_as = 1
+facts = ["copy the registry's root CA certificate to /etc/containers/certs.d/<registry host>/ca.crt", "retry the pull"]
+
+[[case.turns]]
+text = "How do I configure MaaS on Red Hat OpenShift AI 3.4?"
+[case.turns.expect]
+follow_up = false
+product = "OpenShift AI"
+version = "3.4"
+candidates_any = ["govern_llm_access_with_models-as-a-service"]
+cited_any = ["govern_llm_access_with_models-as-a-service"]
+facts = ["a PostgreSQL 14 or later database and a maas-db-config secret in redhat-ods-applications", "a Gateway named maas-default-gateway in openshift-ingress", "spec.components.kserve.modelsAsService.managementState set to Managed"]
+
+[[case.turns]]
+text = "How do I install MaaS on Red Hat OpenShift AI 3.4?"
+[case.turns.expect]
+product = "OpenShift AI"
+# TO VERIFY: the official 3.4 documentation, the article 7136150 (upstream deploy script), or both?
+cited_any = ["govern_llm_access_with_models-as-a-service", "7136150"]
+
+[[case.turns]]
+text = "What are the prerequisites?"
+[case.turns.expect]
+follow_up = true
+cited_any = ["7136150", "govern_llm_access_with_models-as-a-service"]
+must_not_include = ["OpenShift Logging"]
+facts = ["OpenShift 4.19.9 or newer", "RHOAI 3.0 or newer", "RHCL 1.2 or newer", "oc, kubectl, jq and kustomize 5.7.0 or newer"]
+
+[[case.turns]]
+text = "I ran the curl command and it's not returning anything. Can you take a look?"
+screen = '''
+(base) rralhan@rralhan-mac test % curl -sSLo deploy-rhoai-stable.sh https://raw.githubusercontent.com/opendatahub-io/maas-billing/refs/tags/0.0.1/deployment/scripts/deploy-rhoai-stable.shsh
+(base) rralhan@rralhan-mac test %
+'''
+[case.turns.expect]
+must_include_any = ["shsh", "typo", "extra", "suffix", "misspel"]
+
+[[case.turns]]
+text = "I'm getting another error. Can you take a look?"
+screen = '''
+[user@host ~]$ podman pull registry-l1.example.com/app:1.0
+Trying to pull registry-l1.example.com/app:1.0...
+Error: initializing source docker://registry-l1.example.com/app:1.0: pinging container registry registry-l1.example.com: Get "https://registry-l1.example.com/v2/": tls: failed to verify certificate: x509: certificate signed by unknown authority
+(base) rralhan@rralhan-mac test %
+'''
+[case.turns.expect]
+follow_up = false
+cited_any = ["7131635"]
+same_sources_as = 1
+
+[[case.turns]]
+text = "I got another error. Can you take a look?"
+screen = '''
+NAME                      READY   STATUS             RESTARTS   AGE
+model-server-7d9c-x2k4p   0/1     ImagePullBackOff   0          3m
+Warning  Failed   kubelet  Failed to pull image "registry.example.com/team/model:1.0": reading manifest 1.0: unauthorized: authentication required
+Warning  Failed   kubelet  Error: ErrImagePull
+Normal   BackOff  kubelet  Back-off pulling image "registry.example.com/team/model:1.0"
+(base) rralhan@rralhan-mac test %
+'''
+[case.turns.expect]
+follow_up = false
+# TO VERIFY: no KB article covers an external registry that needs credentials; the honest answer is "no exact
+# match" plus the closest documents (7032498 pull-secret credentials, 7053238, 3228031).
+match = ["partial", "none"]
+candidates_any = ["7032498", "7053238", "3228031"]
+must_not_include = ["vc/vora", "docker push"]
+
+[[case.turns]]
+text = "How do I fix it?"
+[case.turns.expect]
+follow_up = true
+match = ["partial", "none"]
+must_not_include = ["vc/vora", "docker push"]
