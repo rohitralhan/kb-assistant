@@ -4,11 +4,29 @@ version = "0.1.0"
 description = "Red Hat knowledge base support assistant (v2), text-first and voice-ready"
 requires-python = ">=3.12"
 dependencies = [
-    "httpx>=0.27",   # the eval harness; Claude Code adds the service dependencies in phase 1+
+    "httpx>=0.27",              # HTTP client: Solr, portal, model endpoints, eval harness
+    "pydantic-settings>=2.6",   # typed settings from config.env then .env (D24, D8)
+    "lxml>=5.3",                # HTML parsing of portal pages (D8)
 ]
+
+[project.scripts]
+kba = "kba.cli:main"
 
 [dependency-groups]
 dev = ["ruff>=0.6", "pytest>=8"]
 
+[build-system]
+requires = ["uv_build>=0.9,<0.10"]
+build-backend = "uv_build"
+
+[tool.uv]
+python-preference = "only-managed"
+
+[tool.uv.build-backend]
+module-name = "kba"
+
 [tool.ruff]
 line-length = 120
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

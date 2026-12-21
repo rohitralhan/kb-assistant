@@ -1,0 +1,30 @@
+# Cases for the search-mode part of run_eval.py --self-test (stub: "token" queries rank solutions/1001 second).
+# Expected ranks: hit -> 2, miss -> none, screen without search_query -> skipped. Update self_test() with any edit.
+
+[[case]]
+id = "search_hit"
+split = "dev"
+status = "verified"
+[[case.turns]]
+text = "ExampleApp sync says the token expired"
+[case.turns.expect]
+candidates_any = ["solutions/1001"]
+
+[[case]]
+id = "search_miss"
+split = "dev"
+status = "verified"
+[[case.turns]]
+text = "ExampleApp backup is slow"
+[case.turns.expect]
+candidates_any = ["solutions/1001"]
+
+[[case]]
+id = "search_skipped"
+split = "dev"
+status = "verified"
+[[case.turns]]
+text = "Can you take a look?"
+screen = "Error: token expired"
+[case.turns.expect]
+candidates_any = ["solutions/1001"]

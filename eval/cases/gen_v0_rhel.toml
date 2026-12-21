@@ -1,0 +1,334 @@
+# Drafted by gen_cases.py on 2026-12-20 18:48: verify each case, then set status = "verified".
+
+[[case]]
+id = "gen_7005567"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/7005567"
+# title: How to avoid long downtime at reboot due to relabelling when going from SELinux disabled to permissive mode?
+
+[[case.turns]]
+text = "I turned SELinux off, then set it to permissive and rebooted. The boot takes forever because it keeps relabeling everything. I want to skip some big directories so the reboot is quick."
+[case.turns.expect]
+candidates_any = ["solutions/7005567"]
+selected_any = ["solutions/7005567"]
+match = ["exact"]
+cited_any = ["solutions/7005567"]
+facts = ["Use /etc/selinux/fixfiles_exclude_dirs to list directories to skip", "Add /backup and /apps to that file", "The autorelabel service runs /usr/lib/systemd/rhel-autorelabel (RHEL7) or /usr/libexec/selinux/selinux-autorelabel (RHEL8)", "The script calls /sbin/fixfiles $FORCE restore with -e options for excluded dirs", "Exclude dirs are passed via -e to setfiles"]
+product = "Red Hat Enterprise Linux"
+
+[[case]]
+id = "gen_7005567_near"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "near-miss"]
+source = "http://192.168.1.211:8080/solutions/7005567"
+# title: How to avoid long downtime at reboot due to relabelling when going from SELinux disabled to permissive mode?
+
+[[case.turns]]
+text = "I disabled SELinux on RHEL 9 and it still relabels the entire filesystem on reboot, even though I added entries to /etc/selinux/fixfiles_exclude_dirs."
+[case.turns.expect]
+match = ["partial", "none"]
+# near miss: the same symptom, another version or setup; this document must not be an exact match
+
+[[case]]
+id = "gen_7057118"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "screen"]
+source = "http://192.168.1.211:8080/solutions/7057118"
+# title: qlogic network card on HPE servers not recognized on RHEL after kernel upgrade
+
+[[case.turns]]
+text = "Can you take a look?"
+screen = '''
+# dmesg | grep -i 'qede'
+[   12.717130] qede: disagrees about version of symbol qed_get_eth_ops
+[   12.724422] qede: Unknown symbol qed_get_eth_ops (err -22)
+#
+'''
+[case.turns.expect]
+candidates_any = ["solutions/7057118"]
+selected_any = ["solutions/7057118"]
+match = ["exact"]
+cited_any = ["solutions/7057118"]
+facts = ["kmod-qlgc-fastlinq-8.72.1.0-1.rhel8u6.x86_64 provides modules for kernel 4.18.0-372.9.1.el8.x86_64", "The installed driver is incompatible with newer errata kernels like 4.18.0-372.91.1.el8_6", "Removing the kmod-qlgc-fastlinq package and rebooting resolves the issue", "HPE does not plan to update kmod-qlgc-fastlinq for newer RHEL 8.6 kernels"]
+product = "Red Hat Enterprise Linux"
+
+[[case]]
+id = "gen_6685321"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "screen"]
+source = "http://192.168.1.211:8080/solutions/6685321"
+# title: After the nvme disk is unplugged and plugged back for the first time, the nvme driver does not load the nvme device norm
+
+[[case.turns]]
+text = "Can you take a look?"
+screen = '''
+# dmesg -w
+Jan 27 19:48:41 localhost kernel: nvme nvme0: controller is down; will reset: CSTS=0xffffffff, PCI_STATUS=0xffff
+Jan 27 19:48:41 localhost kernel: nvme 0000:b6:00.0: can't change power state from D3hot to D0 (config space inaccessible)
+Jan 27 19:48:41 localhost kernel: nvme nvme0: Removing after probe failure status: -19
+'''
+[case.turns.expect]
+candidates_any = ["solutions/6685321"]
+selected_any = ["solutions/6685321"]
+match = ["exact"]
+cited_any = ["solutions/6685321"]
+facts = ["modprobe -r nvme", "modprobe nvme", "pci 0000:b6:00.0: enabling device (0000 -> 0002)", "nvme nvme0: controller is down; will reset: CSTS=0xffffffff, PCI_STATUS=0xffff"]
+product = "Red Hat Enterprise Linux"
+
+[[case]]
+id = "gen_7007368"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution"]
+source = "http://192.168.1.211:8080/solutions/7007368"
+# title: How to exclude excess  bloat while creating a minimal image with image builder?
+
+[[case.turns]]
+text = "How do I build a minimal RHEL 8 image that excludes packages like cockpit and subscription-manager?"
+[case.turns.expect]
+candidates_any = ["solutions/7007368"]
+selected_any = ["solutions/7007368"]
+match = ["exact"]
+cited_any = ["solutions/7007368"]
+facts = ["image builder includes the Core group by default", "additional packages such as cockpit, subscription-manager, qemu-guest-agent, chrony, subscription-manager-cockpit are added", "Bugzilla ticket 2177071 (RFE) is open for a feature to exclude packages"]
+product = "Red Hat Enterprise Linux"
+
+[[case]]
+id = "gen_6167692"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution"]
+source = "http://192.168.1.211:8080/solutions/6167692"
+# title: FRR: Unable to configure OSPF in multi-instance mode
+
+[[case.turns]]
+text = "After upgrading to RHEL 8.4, I can’t see my OSPF instances in the running config when I try to configure OSPF in multi‑instance mode."
+[case.turns.expect]
+candidates_any = ["solutions/6167692"]
+selected_any = ["solutions/6167692"]
+match = ["exact"]
+cited_any = ["solutions/6167692"]
+facts = ["Update to frr-7.5-11.el8 or later", "The issue was fixed in RHBA-2022:1778", "The problem is caused by missing ospf instance initialization in ospf_get_instance", "The commit e4f632caec8641278ee2e583445f3176e949e1f4 added ospf_init to ospf_get_instance"]
+product = "Red Hat Enterprise Linux"
+
+[[case]]
+id = "gen_7062715"
+split = "test"
+status = "draft"
+tags = ["generated", "solution"]
+source = "http://192.168.1.211:8080/solutions/7062715"
+# title: ls: cannot access /run/user/0/gvfs: Transport endpoint is not connected
+
+[[case.turns]]
+text = "ls -l /run/user/0/gvfs shows \"Transport endpoint is not connected\""
+[case.turns.expect]
+candidates_any = ["solutions/7062715"]
+selected_any = ["solutions/7062715"]
+match = ["exact"]
+cited_any = ["solutions/7062715"]
+facts = ["cd /run/user/0/", "fusermount -zu gvfs"]
+product = "Red Hat Enterprise Linux"
+
+[[case]]
+id = "gen_7003031"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/7003031"
+# title: realm join fails with the error "realm: Couldn't discover realms: Message recipient disconnected from message bus withou
+
+[[case.turns]]
+text = "I tried to join my RHEL 7.9 server to Active Directory using the normal `realm join` command, but it just fails and I see a cryptic error about the message bus. I think something is wrong with the packages, but I’m not sure what to do."
+[case.turns.expect]
+candidates_any = ["solutions/7003031"]
+selected_any = ["solutions/7003031"]
+match = ["exact"]
+cited_any = ["solutions/7003031"]
+facts = ["Check that all packages are up‑to‑date", "Use `rpm -qa | grep -e sssd -e adcli -e openldap` to verify installed versions", "The error is caused by a mismatch of the SASL library version (expected 2.1.27, got 2.1.26) and a segfault in libglib-2.0", "Updating the system to the latest packages resolves the issue"]
+product = "Red Hat Enterprise Linux"
+
+[[case]]
+id = "gen_6130241"
+split = "test"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/6130241"
+# title: Why does static route on RHEL 8.4 AMI not take effect using nmcli?
+
+[[case.turns]]
+text = "I tried to add a route to my EC2 instance using nmcli, but when I check the routing table it’s missing. I’m not sure why it’s not being applied."
+[case.turns.expect]
+candidates_any = ["solutions/6130241"]
+selected_any = ["solutions/6130241"]
+match = ["exact"]
+cited_any = ["solutions/6130241"]
+facts = ["nm-cloud-setup.service reconfigures networking on RHEL 8.4 EC2 AMI", "Disabling nm-cloud-setup.service and nm-cloud-setup.timer fixes the route issue", "Use systemctl disable nm-cloud-setup.service and systemctl disable nm-cloud-setup.timer"]
+product = "Red Hat Enterprise Linux"
+
+[[case]]
+id = "gen_7123438"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution"]
+source = "http://192.168.1.211:8080/solutions/7123438"
+# title: Warning Message for Deprecated hwmon_device_register() on RHEL 8 and Later
+
+[[case.turns]]
+text = "I keep seeing a warning in dmesg that says \"hwmon_device_register() is deprecated. Please convert the driver to use hwmon_device_register_with_info().\""
+[case.turns.expect]
+candidates_any = ["solutions/7123438"]
+selected_any = ["solutions/7123438"]
+match = ["exact"]
+cited_any = ["solutions/7123438"]
+facts = ["The warning is caused by the kernel’s deprecation of hwmon_device_register()", "It appears in dmesg logs such as \"power_meter ACPI000D:00: hwmon_device_register() is deprecated. Please convert the driver to use hwmon_device_register_with_info()\"", "The change is from an upstream kernel patch and has no practical impact on system functionality", "Drivers will eventually be updated upstream to use hwmon_device_register_with_info()"]
+product = "Red Hat Enterprise Linux"
+
+[[case]]
+id = "gen_3739361"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "screen"]
+source = "http://192.168.1.211:8080/solutions/3739361"
+# title: Removing selinux policy breaks rpm if rpm-plugin-selinux is installed
+
+[[case.turns]]
+text = "Can you take a look?"
+screen = '''
+# yum remove rpm-plugin-selinux
+...
+error: Plugin selinux: hook psm_pre failed
+error: restraint-rhts-0.1.36-1.git.2.4e1c859.el8.x86_64: erase failed
+Failed to resolve roletype statement at /var/lib/selinux/targeted/tmp/modules/400/rhts/cil:2
+semodule:  Failed!
+libsemanage.semanage_direct_remove_key: Removing last restraint module (no other restraint module exists at another priority).
+'''
+[case.turns.expect]
+candidates_any = ["solutions/3739361"]
+selected_any = ["solutions/3739361"]
+match = ["exact"]
+cited_any = ["solutions/3739361"]
+facts = ["Removing selinux-policy-targeted and selinux-policy removes the policy that rpm-plugin-selinux depends on", "rpm-plugin-selinux requires the SELinux policy to function", "The error occurs during the scriptlet of selinux-policy-targeted removal", "The failure is due to the plugin selinux hook psm_pre", "The solution is to keep the SELinux policy installed when rpm-plugin-selinux is present"]
+product = "Red Hat Enterprise Linux"
+
+[[case]]
+id = "gen_3739361_near"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "near-miss"]
+source = "http://192.168.1.211:8080/solutions/3739361"
+# title: Removing selinux policy breaks rpm if rpm-plugin-selinux is installed
+
+[[case.turns]]
+text = "I removed the selinux-policy on RHEL 7 and rpm still works, but on RHEL 8 it breaks when rpm-plugin-selinux is installed"
+[case.turns.expect]
+match = ["partial", "none"]
+# near miss: the same symptom, another version or setup; this document must not be an exact match
+
+[[case]]
+id = "gen_6481061"
+split = "test"
+status = "draft"
+tags = ["generated", "solution"]
+source = "http://192.168.1.211:8080/solutions/6481061"
+# title: TCP sender waits 200ms to send data when receiver transmits small window
+
+[[case.turns]]
+text = "Why does my TCP sender pause for 200 ms after the receiver sets a small SO_RCVBUF?"
+[case.turns.expect]
+candidates_any = ["solutions/6481061"]
+selected_any = ["solutions/6481061"]
+match = ["exact"]
+cited_any = ["solutions/6481061"]
+facts = ["net.ipv4.tcp_adv_win_scale=1 causes large initial advertised window (29200)", "receiver sets SO_RCVBUF to 1024 after connect()", "sender waits 200 ms after ACK before sending more data", "setting net.ipv4.tcp_adv_win_scale=2 makes advertised window ≈1.5×recv buffer, avoiding 200 ms delay"]
+product = "Red Hat Enterprise Linux"
+
+[[case]]
+id = "gen_6481061_near"
+split = "test"
+status = "draft"
+tags = ["generated", "solution", "near-miss"]
+source = "http://192.168.1.211:8080/solutions/6481061"
+# title: TCP sender waits 200ms to send data when receiver transmits small window
+
+[[case.turns]]
+text = "When the receiver sets SO_RCVBUF before connect(), the sender does not wait 200 ms and the transfer is fast."
+[case.turns.expect]
+match = ["partial", "none"]
+# near miss: the same symptom, another version or setup; this document must not be an exact match
+
+[[case]]
+id = "gen_7038332"
+split = "test"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/7038332"
+# title: IdM sudo rule not allowed: user is not allowed to execute 'command'
+
+[[case.turns]]
+text = "I set up a sudo rule in IdM to let me run su - jane, but when I try it I get an error saying I'm not allowed to run the command. I can see the rule in the IdM console, and sudo -l shows the command, but it still fails."
+[case.turns.expect]
+candidates_any = ["solutions/7038332"]
+selected_any = ["solutions/7038332"]
+match = ["exact"]
+cited_any = ["solutions/7038332"]
+facts = ["Use absolute path for allowed command, e.g., /bin/su - jane", "Check command path with which su", "Update IdM sudo rule to include absolute path"]
+product = "Red Hat Identity Management (IdM) / FreeIPA"
+
+[[case]]
+id = "gen_6996169"
+split = "test"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/6996169"
+# title: How to enable Pipewire debug output?
+
+[[case.turns]]
+text = "I want to see more detailed logs from Pipewire so I can troubleshoot an audio issue, but I don't know how to enable debug output. What steps should I follow?"
+[case.turns.expect]
+candidates_any = ["solutions/6996169"]
+selected_any = ["solutions/6996169"]
+match = ["exact"]
+cited_any = ["solutions/6996169"]
+facts = ["systemctl --user stop pipewire-pulse.socket pipewire-pulse", "systemctl --user stop pipewire.socket pipewire", "PIPEWIRE_DEBUG=4 pipewire", "PIPEWIRE_DEBUG=4 pipewire-pulse", "systemctl --user start pipewire.socket pipewire"]
+product = "Red Hat Enterprise Linux"
+
+[[case]]
+id = "gen_4859711"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/4859711"
+# title: sssd doesn't follow the link order of AD Group Policy Management
+
+[[case.turns]]
+text = "I set up two AD group policies to let two users log in via SSH. I put the policy that allows aduser1 first in the link order, but when I try to SSH as aduser1 I get denied. aduser2 works fine. I don't understand why the first policy isn't being applied."
+[case.turns.expect]
+candidates_any = ["solutions/4859711"]
+selected_any = ["solutions/4859711"]
+match = ["exact"]
+cited_any = ["solutions/4859711"]
+facts = ["Enable ad_gpo_access_control in /etc/sssd/sssd.conf", "Set link order in Group Policy Management: 1 Allow SSH1, 2 Allow SSH2", "aduser1 is added to \"Allow log on through Remote Desktop Services\" in Allow SSH1", "aduser2 is added to \"Allow log on through Remote Desktop Services\" in Allow SSH2"]
+product = "Red Hat Enterprise Linux"
+
+[[case]]
+id = "gen_7144282"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/7144282"
+# title: ns-slapd crashes with segmentation fault (SIGSEGV) in libdb-5.3.so in RHEL 8 IdM environment
+
+[[case.turns]]
+text = "I have a large 389‑DS instance running on RHEL 8.10, and every few minutes the Directory Server stops with a segfault. I see a message about a huge BER element and the crash seems to happen in the database component. I tried restarting the service but it just crashes again. What can I do to stop this from happening?"
+[case.turns.expect]
+candidates_any = ["solutions/7144282"]
+selected_any = ["solutions/7144282"]
+match = ["exact"]
+cited_any = ["solutions/7144282"]
+facts = ["Set nsslapd-idlistscanlimit to a safe value (e.g., 10000) via ldapmodify", "Disable the NDN cache with dsconf INSTANCE config replace nsslapd-ndn-cache-enabled=off", "Rebuild the database using db2ldif and ldif2db with the -r flag to preserve replication metadata"]
+product = "Red Hat Enterprise Linux"

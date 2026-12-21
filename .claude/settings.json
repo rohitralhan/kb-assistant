@@ -12,6 +12,8 @@
       "Bash(env)"
     ],
     "allow": [
+      "Read(./config.env)",
+      "Read(./config.env.example)",
       "Bash(uv run pytest*)",
       "Bash(uv run python eval/run_eval.py*)",
       "Bash(podman ps*)",

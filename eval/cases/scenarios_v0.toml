@@ -1,0 +1,196 @@
+# Support scenarios drafted with the user (D4 b, D28). status = "draft" until the user verifies each case.
+# Splits are fixed here, before any run. "No answer in the KB" cases: Solr full-text checks on 2026-12-20 found no
+# document for the topic in portal-protected (solutions, articles) or portal (documentation).
+
+[[case]]
+id = "sc_greeting"
+split = "dev"
+status = "draft"
+tags = ["scenario", "no-search"]
+source = "scenario"
+[[case.turns]]
+text = "Hi, are you there?"
+[case.turns.expect]
+action = "no_search"
+match = ["no_search"]
+max_speech_sentences = 2
+
+[[case]]
+id = "sc_vague_no_context"
+split = "dev"
+status = "draft"
+tags = ["scenario", "clarify"]
+source = "scenario"
+[[case.turns]]
+text = "It's broken again, can you help me?"
+[case.turns.expect]
+action = "clarify"
+
+[[case]]
+id = "sc_upgrade_which_product"
+split = "test"
+status = "draft"
+tags = ["scenario", "clarify"]
+source = "scenario"
+[[case.turns]]
+text = "How do I upgrade to the latest version?"
+[case.turns.expect]
+action = "clarify"
+
+[[case]]
+id = "sc_screen_healthy_output"
+split = "dev"
+status = "draft"
+tags = ["scenario", "screen", "screen-no-error"]
+source = "scenario"
+[[case.turns]]
+text = "Can you check this?"
+screen = '''
+[admin@bastion ~]$ oc get nodes
+NAME                         STATUS   ROLES                  AGE   VERSION
+master-0.ocp.example.com     Ready    control-plane,master   41d   v1.33.4
+master-1.ocp.example.com     Ready    control-plane,master   41d   v1.33.4
+master-2.ocp.example.com     Ready    control-plane,master   41d   v1.33.4
+worker-0.ocp.example.com     Ready    worker                 41d   v1.33.4
+[admin@bastion ~]$
+'''
+[case.turns.expect]
+action = "clarify"
+must_include_any = ["ready", "no error", "healthy", "looks fine"]
+max_dropped = 0
+
+[[case]]
+id = "sc_screen_typo"
+split = "test"
+status = "draft"
+tags = ["scenario", "screen", "screen-no-error", "typo"]
+source = "scenario"
+[[case.turns]]
+text = "Why doesn't this work?"
+screen = '''
+[user@host ~]$ podmn ps -a
+bash: podmn: command not found...
+Similar command is: 'podman'
+[user@host ~]$
+'''
+[case.turns.expect]
+must_include_any = ["typo", "misspel", "podman ps"]
+max_dropped = 0
+
+[[case]]
+id = "sc_noanswer_podman_desktop_chromebook"
+split = "dev"
+status = "draft"
+tags = ["scenario", "no-answer"]
+source = "scenario; Solr 0 hits: Podman Desktop AND Chromebook"
+[[case.turns]]
+text = "Podman Desktop won't start on my Chromebook with ChromeOS. What do I do?"
+[case.turns.expect]
+action = "search"
+match = ["none"]
+
+[[case]]
+id = "sc_noanswer_podman_steam_deck"
+split = "test"
+status = "draft"
+tags = ["scenario", "no-answer"]
+source = "scenario; Solr 0 hits: podman AND Steam Deck"
+[[case.turns]]
+text = "I want to run podman containers on my Steam Deck in desktop mode, but the install fails. How do I set it up?"
+[case.turns.expect]
+action = "search"
+match = ["none"]
+
+[[case]]
+id = "sc_noanswer_home_assistant_zigbee"
+split = "dev"
+status = "draft"
+tags = ["scenario", "no-answer"]
+source = "scenario; Solr 0 hits: Home Assistant"
+[[case.turns]]
+text = "My Home Assistant container does not see the Zigbee stick after the last update. How do I fix the Zigbee integration?"
+[case.turns.expect]
+action = "search"
+match = ["none"]
+
+[[case]]
+id = "sc_noanswer_openshift_ai_raspberry_pi"
+split = "test"
+status = "draft"
+tags = ["scenario", "no-answer"]
+source = "scenario; Solr 0 hits: OpenShift AI AND Raspberry Pi"
+[[case.turns]]
+text = "What are the steps to install OpenShift AI on a cluster of Raspberry Pi 5 boards at home?"
+[case.turns.expect]
+action = "search"
+match = ["none"]
+
+[[case]]
+id = "sc_followup_driver_repo"
+split = "dev"
+status = "draft"
+tags = ["scenario", "multi-turn", "follow-up", "customer-voice"]
+source = "scenario; solutions/7146808"
+[[case.turns]]
+text = "After we upgraded our disconnected OpenShift 4.20 cluster, the NVIDIA network driver pods keep crashing because they can't install a kernel package. How do I fix it?"
+[case.turns.expect]
+action = "search"
+follow_up = false
+product = "OpenShift"
+version = "4.20"
+candidates_any = ["solutions/7146808"]
+selected_any = ["solutions/7146808"]
+match = ["exact"]
+cited_any = ["solutions/7146808"]
+facts = ["enable the rhocp-<ocp_version>-for-rhel-9-x86_64-rpms repository in the repoConfig ConfigMap used by the NVIDIA Network Operator driver configuration", "point its baseurl at the internal proxy or mirror", "restart or redeploy the MOFED/DOCA driver pods"]
+
+[[case.turns]]
+text = "Why does that happen only on our cluster?"
+[case.turns.expect]
+follow_up = true
+cited_any = ["solutions/7146808"]
+same_sources_as = 1
+facts = ["in disconnected or proxy-based environments the rhocp repository may not be available", "with only BaseOS and AppStream enabled, dnf cannot resolve the exact kernel package"]
+
+[[case.turns]]
+text = "Thanks, I'll try that."
+[case.turns.expect]
+action = "no_search"
+match = ["no_search"]
+
+[[case]]
+id = "sc_screen_then_topic_switch"
+split = "test"
+status = "draft"
+tags = ["scenario", "multi-turn", "screen", "topic-switch", "version-specific"]
+source = "scenario; solutions/7144727, solutions/7061568"
+[[case.turns]]
+text = "xfs_repair keeps failing on our big LVM volume in Azure. Can you look?"
+screen = '''
+[root@vm01 ~]# xfs_repair /dev/mapper/datavg-datalv
+Phase 1 - find and verify superblock...
+superblock read failed, offset 51677046312960, size 131072, ag 47, rval -1
+
+fatal error -- Input/output error
+[root@vm01 ~]#
+'''
+[case.turns.expect]
+action = "search"
+candidates_any = ["solutions/7144727"]
+selected_any = ["solutions/7144727"]
+cited_any = ["solutions/7144727"]
+facts = ["unmount the filesystem", "dmsetup remove <VG_NAME>-<LV_NAME>", "vgmknodes <VG_NAME>", "vgchange -ay <VG_NAME>"]
+
+[[case.turns]]
+text = "Different question: on OpenShift 4.17 a silenced alert still shows as firing on the console overview page. Is that a bug?"
+screen = ""
+[case.turns.expect]
+action = "search"
+follow_up = false
+product = "OpenShift"
+version = "4.17"
+candidates_any = ["solutions/7061568"]
+selected_any = ["solutions/7061568"]
+cited_any = ["solutions/7061568"]
+cited_none = ["solutions/7144727"]
+facts = ["it is a known bug", "fixed in 4.17.6", "update the cluster to a fixed version"]

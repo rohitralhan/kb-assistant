@@ -1,0 +1,73 @@
+# Drafted by gen_cases.py on 2026-12-20 18:51: verify each case, then set status = "verified".
+
+[[case]]
+id = "gen_7058746"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/7058746"
+# title: What options exist to run Docker-in-Docker (DinD) on OpenShift Container Platform 4?
+
+[[case.turns]]
+text = "I have a Jenkins job that needs to communicate with Docker inside the pod, but our OpenShift 4 cluster doesn't expose Docker. What can I do to make it work?"
+[case.turns.expect]
+candidates_any = ["solutions/7058746"]
+selected_any = ["solutions/7058746"]
+match = ["exact"]
+cited_any = ["solutions/7058746"]
+facts = ["Red Hat does not support Docker Engine on OpenShift 4", "Podman can expose a Docker‑compatible API via /var/run/podman.sock", "Enabling podman.service on worker nodes requires a MachineConfig that labels the node and reboots the node", "A ServiceAccount with spc_t SELinux context and hostDirVolumePlugin is needed to mount the podman socket", "Using podman --remote with --url unix:/var/run/docker.sock can emulate docker commands inside a pod"]
+product = "Red\u00a0Hat OpenShift Container Platform"
+
+[[case]]
+id = "gen_7113707"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/7113707"
+# title: How to install podman 5.x on RHEL 8?
+
+[[case.turns]]
+text = "I tried to get podman 5 on my RHEL 8.10 server but the package isn't showing up. I ran the normal yum command and it didn't list any 5.x version. What should I do?"
+[case.turns.expect]
+candidates_any = ["solutions/7113707"]
+selected_any = ["solutions/7113707"]
+match = ["exact"]
+cited_any = ["solutions/7113707"]
+facts = ["podman 5.x will not be released for RHEL 8.x", "upgrade to RHEL 9.x to get podman 5.x", "use yum search --showduplicates podman to check available versions"]
+product = "Red Hat Enterprise Linux"
+
+[[case]]
+id = "gen_6650401"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/6650401"
+# title: Misconfigured Security Context Constraints Lead to MySQL Pod Failure
+
+[[case.turns]]
+text = "I assigned a service account that can run as any UID to my MySQL deployment, but now the pod keeps crashing. I see an error about table names being case-sensitive and a file system problem, but I'm not sure why this happened."
+[case.turns.expect]
+candidates_any = ["solutions/6650401"]
+selected_any = ["solutions/6650401"]
+match = ["exact"]
+cited_any = ["solutions/6650401"]
+facts = ["Removing the anyuid SCC from the service account resolves the crash", "Scaling the deployment down and back up after removing the SCC is required", "The pod runs fine with the default restricted SCC and default service account"]
+product = "Red Hat OpenShift Container Platform"
+
+[[case]]
+id = "gen_6283991"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution"]
+source = "http://192.168.1.211:8080/solutions/6283991"
+# title: Podman and Buildah permission error when building a container image in an OpenShift Pipelines task
+
+[[case.turns]]
+text = "When I run podman build in an OpenShift Pipelines task I get \"Error creating mount namespace before pivot: operation not permitted\" and \"starting container process caused: mounting \"/dev\" to rootfs at \"/dev\" caused: mount through procfd: permission denied\"."
+[case.turns.expect]
+candidates_any = ["solutions/6283991"]
+selected_any = ["solutions/6283991"]
+match = ["exact"]
+cited_any = ["solutions/6283991"]
+facts = ["Use buildah build --isolation chroot", "Use podman build --isolation chroot", "The issue occurs when running inside OpenShift Pipelines with pipelines-scc", "The error is due to lack of SYS_ADMIN privileges and SELinux/SECCOMP restrictions", "Chroot isolation is sufficient because the build is already in a container"]
+product = "Red Hat OpenShift Container Platform"

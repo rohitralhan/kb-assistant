@@ -32,10 +32,12 @@ before building the part that depends on them.
 ## 2. Ingest
 
 ```
-solutions, articles: Solr (full text) -> parse fields to sections -> normalized doc (JSONL) -> chunk -> embed -> upsert
-documentation:       enumerate (Solr or listing) -> fetch HTML (httpd) -> parse -> normalized doc -> chunk -> embed -> upsert
+all kinds: enumerate (Solr /query: id, kind, lastModifiedDate) -> fetch HTML once to data/ cache (httpd, <= 5 parallel)
+           -> parse offline (KCS solution/article | DocBook book | DITA topic) -> normalized doc (JSONL) -> chunk -> embed -> upsert
 ```
 
+- **Decided in phase 0 (D26, docs/DISCOVERY.md):** Solr enumerates, the HTML is the content (Solr text is flat).
+  Product and version metadata for solutions and articles: D25.
 - **Solutions and articles come from the portal's Solr** (D14): it holds the full text (issue, environment, root
   cause, diagnostic steps, resolution). The portal MCP index does not have them (D11). Map Solr fields to section
   types in phase 0 (`docs/DISCOVERY.md`); fetch the HTML only if a field is missing or loses structure (code
@@ -171,8 +173,8 @@ by environment variables and prompts in files (ConfigMap-ready).
 | Phase | Build | Gate |
 |---|---|---|
 | 0 | Prerequisite check; RHOKP discovery (`docs/DISCOVERY.md`); confirm open decisions | User approves discovery and decisions |
-| 1 | Eval: adapt `eval/` to the repo; golden set v0 (generated from KB + scenarios with the user, user-verified), dev/test split | Harness self-test passes; >= 40 verified cases |
-| 2 | Ingest a subset to JSONL; parse-quality report on 30 random docs per kind | Sections and metadata correct on >= 95% of samples |
+| 1 | Eval: adapt `eval/` to the repo (incl. retrieval-only mode); fetch + parse solutions and articles (moved from phase 2, D28); golden set v0 (generated from KB + scenarios with the user, user-verified), dev/test split | Harness self-test passes; >= 60 verified cases, >= 20 in test (fixed before any run) |
+| 2 | Documentation parsers (books, topics), product/version metadata (D25); parse-quality report on 30 random docs per kind | Sections and metadata correct on >= 95% of samples |
 | 3 | Chunk, embed, vector DB, `/v1/search`; model bake-off if needed | Retrieval recall@10 >= 95% on dev |
 | 4 | Planner, selector, answer, verifier, render, trace | Answer pass >= 85% dev, 0 unverified shown |
 | 5 | Conversation state, screen flows, follow-ups, topic switches | Multi-turn pass >= 90% dev; consistency >= 95% |

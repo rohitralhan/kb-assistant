@@ -25,6 +25,9 @@ why), `docs/DECISIONS.md` (decisions; open ones must be confirmed with the user)
 5. **Never tune on the test split.** Golden cases have `split = "dev"` or `"test"`. Iterate on dev; run test only to
    confirm a milestone. Report both.
 6. **Secrets:** never read, print or log `.env` values, keys or tokens. Code reads them from the environment.
+   `.env` holds only secrets (`*_API_KEY`, `HF_TOKEN`); every other setting is in `config.env` (committed, readable).
+   The settings module loads `config.env` first, then `.env` (D24). Only code started with `uv run` reads `.env`
+   (it runs outside the sandbox, D27); never print or log secret values.
    Mask secrets (`sk-…`, `eyJ…`, `*_KEY`, `*_SECRET`) in any output you show.
 7. **Licensed content:** RHOKP content is Red Hat proprietary, internal use only. Never commit KB text, chunks,
    vectors or dumps (`data/` is git-ignored). Never send it to services other than the configured model endpoints.
@@ -44,7 +47,7 @@ why), `docs/DECISIONS.md` (decisions; open ones must be confirmed with the user)
   call the OpenAI-compatible APIs and the vector DB client directly.
 - **Nothing speculative:** no unused options, flags, settings or code paths "for later". Delete dead code; no
   commented-out code.
-- **One settings module** (environment variables, typed, with defaults); prompts in `prompts/*.md` files, not in code.
+- **One settings module** (environment variables, typed, with defaults; loads `config.env`, then `.env`); prompts in `prompts/*.md` files, not in code.
 - **Names say what; comments say why.** One-line docstring per module and per public function.
 - **Errors:** fail loudly with a clear message at the boundary (API, model call, DB); no bare `except` except where
   the trace records the error.
@@ -77,12 +80,16 @@ answers, gpt-oss-20b for small calls; token quota is limited: cache and keep eva
 ## Commands (fill in as they are built; keep this list current)
 
 ```
-make up / make down          # start/stop local services (podman compose)
-make ingest SUBSET=...       # ingest RHOKP content (subset first)
-make test                    # unit tests
+make up / make down          # start/stop local services (podman compose; phase 3)
+make test / make lint        # unit tests / ruff format --check + ruff check
+make selftest                # the eval harness against its stub (chat and search modes), no services needed
+make fetch / make parse      # Solr enumerate + HTML cache (data/html) / parse -> data/docs/<kind>.jsonl + report
 make eval SPLIT=dev RUNS=3   # behavior eval -> eval/out/<timestamp>/{results.json,review.md}
-uv run python eval/run_eval.py --self-test   # the harness against its stub, no services needed
+make eval-search SPLIT=dev   # retrieval-only eval against /v1/search (hit@k, MRR)
+uv run python eval/gen_cases.py --docs data/docs/solution.jsonl --product REGEX --n N   # draft cases
+uv run python eval/review_cases.py make | apply   # review drafts with the user (data/review/golden.md)
 ```
+Run `uv run ...` as its own command (not in a pipe or with `&&`): only then it runs outside the sandbox (D27).
 
 ## Definition of done for any change
 

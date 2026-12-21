@@ -1,0 +1,55 @@
+# Drafted by gen_cases.py on 2026-12-20 18:51: verify each case, then set status = "verified".
+
+[[case]]
+id = "gen_6389781"
+split = "test"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/6389781"
+# title: Bootstrap IP is not assigned an IP from the intended network using baremetal IPI.
+
+[[case.turns]]
+text = "I was trying to set up OpenShift on bare metal and the bootstrap machine keeps getting an IP that isn’t in the subnet I expect. The install stops because the master nodes can’t talk to etcd. I didn’t realize I had to set anything special in the install config."
+[case.turns.expect]
+candidates_any = ["solutions/6389781"]
+selected_any = ["solutions/6389781"]
+match = ["exact"]
+cited_any = ["solutions/6389781"]
+facts = ["Specify networking.machineCIDR in install_config.yaml", "The bootstrap IP is chosen from the machineCIDR if available", "If machineCIDR is missing, the first IP in the node’s list is used"]
+product = "Red Hat OpenShift Container Platform"
+
+[[case]]
+id = "gen_4371671"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/4371671"
+# title: Increase log verbosity for the Cluster Authentication Operator
+
+[[case.turns]]
+text = "I need to see more detailed logs from the authentication operator, but I don't know how to turn on debug logging. I tried looking in the UI but couldn't find any setting."
+[case.turns.expect]
+candidates_any = ["solutions/4371671"]
+selected_any = ["solutions/4371671"]
+match = ["exact"]
+cited_any = ["solutions/4371671"]
+facts = ["Use oc patch authentication.operator cluster --type=merge -p \"{\\\"spec\\\":{\\\"operatorLogLevel\\\": \\\"Debug\\\"}}\"", "Supported log levels: Normal, Debug, Trace, TraceAll", "To reset, patch with operatorLogLevel set to an empty string", "The setting applies to the openshift-authentication-operator namespace", "The command must be run as a user with cluster-admin privileges"]
+product = "Red Hat OpenShift Container Platform"
+
+[[case]]
+id = "gen_7073613"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/7073613"
+# title: In OCP, high CPU usage observed in the CPU cores for sending and receiving packets
+
+[[case.turns]]
+text = "I have a pod that’s running fine but the node’s CPU is maxed out on the network threads. I see a lot of activity in ep_poll and napi_busy_loop, but I’m not sure why the CPU is so high. What can I do to bring it down?"
+[case.turns.expect]
+candidates_any = ["solutions/7073613"]
+selected_any = ["solutions/7073613"]
+match = ["exact"]
+cited_any = ["solutions/7073613"]
+facts = ["net.core.busy_poll = 50\nnet.core.busy_read = 50", "sysctl -p", "apiVersion: tuned.openshift.io/v1\nkind: Tuned\nmetadata:\n  name: extra-sysctl\n  namespace: openshift-cluster-node-tuning-operator\nspec:\n  profile:\n  - data: |\n      [main]\n      summary=Configuration changes profile inherited from performance created tuned\n      include=openshift-node-performance-worker-performance-profile\n      [sysctl]\n      net.core.busy_poll = 0\n      net.core.busy_read = 0\n    name: openshift-extra-sysctl\n  recommend:\n  - machineConfigLabels:\n     machineconfiguration.openshift.io/role: \"worker\"\n    priority: 19\n    profile: openshift-extra-sysctl"]
+product = "Red Hat OpenShift Container Platform"

@@ -1,0 +1,29 @@
+<html><head><title>Red Hat</title></head><body><nav><ol><li>menu</li></ol></nav>
+<div id="cp-content" class="main-content"><div class="container"><bdo>
+<div class="kcs_solution cirrus-content" id="main-content">
+<h1>ExampleApp sync fails with "exampletool: permission denied"</h1>
+  <span class="status verified" title="verified"><pfe-icon icon="x"></pfe-icon> Solution Verified</span>
+  - Updated <time datetime="2026-11-02T10:00:00.000Z">2 Nov 2026</time>
+<hr>
+<h2 id="environment">Environment</h2>
+<ul><li>ExampleApp Platform<ul><li>4</li><li>5</li></ul></li></ul>
+<h2 id="issue">Issue</h2>
+<ul><li>The sync stops with:<pre>exampletool: permission denied (code 13)</pre></li></ul>
+<h2 id="resolution">Resolution</h2>
+<p>See <a href="https://access.redhat.com/solutions/1" class="mimir-link-warn"><span class="mimir-link-warn-msg">This content is not included.</span>the related solution</a>.</p>
+<h3 id="option-a">Option A</h3>
+<ol><li><p>Grant access:</p><pre>$ exampletool grant --user &lt;name&gt;</pre></li><li>Retry the sync.</li></ol>
+<h2 id="root-cause">Root Cause</h2>
+<p>The service account lacks the <code>sync</code> role.</p>
+<h2 id="diagnostic-steps">Diagnostic Steps</h2>
+<h2 id="workaround">Workaround</h2>
+<p>Run the sync as an administrator.</p>
+<section class="taxonomy-fields">
+  <div class="taxonomy-row"><strong id="solution-products-label">Product(s)</strong>
+    <ul class="taxonomy-badges"><li><a class="taxonomy-badge" href="/search/?q=a">ExampleApp Platform</a></li></ul></div>
+  <div class="taxonomy-row"><strong id="solution-tags-label">Tags</strong>
+    <ul class="taxonomy-badges"><li><a class="taxonomy-badge" href="#">exampleapp_4</a></li>
+    <li><a class="taxonomy-badge" href="#">sync</a></li><li><a class="taxonomy-badge" href="#">sync</a></li></ul></div>
+</section>
+<hr><p>This solution is part of a publication program.</p>
+</div></bdo></div></div></body></html>

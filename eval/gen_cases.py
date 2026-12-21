@@ -5,19 +5,24 @@ For each sampled document: a realistic user question (and, for part of them, a s
 error text), the key facts of its resolution (for the judge), and optionally a near-miss question (the same symptom
 with another version or setup) that must NOT get this document as an exact match (tests the selector).
 
+Against circularity (D28), a share of the text questions (--customer) is the customer's own description of the
+problem; a code check finds any run of 4 words it shares with the document, the model rewrites it once, and if it
+still shares one the case keeps the document-wording question (not tagged customer-voice).
+
 Usage:
   uv run python eval/gen_cases.py --docs data/docs/solution.jsonl --n 20 --product "OpenShift" --near-miss 0.25
-  options: --kind solution, --screen 0.4 (share of cases asked as a shared screen), --seed 7, --out FILE,
-           --test-share 0.2 (share of cases put in the test split, fixed by doc id)
-Environment: SMALL_LLM_BASE_URL, SMALL_LLM_API_KEY, SMALL_LLM_MODEL (SMALL_LLM_REASONING, default low).
+  options: --kind solution, --product REGEX (on product tags), --text REGEX (on title, Environment, tags),
+           --screen 0.3 (share asked as a shared screen), --customer 0.8 (share of text questions in customer voice),
+           --seed 7, --out FILE, --test-share 0.3 (share put in the test split, fixed by doc id)
+Settings (kba.settings): SMALL_LLM_BASE_URL, SMALL_LLM_API_KEY, SMALL_LLM_MODEL, SMALL_LLM_REASONING.
 Documents already used by a case in eval/cases are skipped.
 """
+
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
-import os
 import random
 import re
 import sys
@@ -26,8 +31,11 @@ from pathlib import Path
 
 import httpx
 
+from kba.settings import get_settings
+
 HERE = Path(__file__).resolve().parent
 PROMPT = (HERE / "prompts" / "gen_case.md").read_text()
+REWRITE_PROMPT = (HERE / "prompts" / "gen_case_rewrite.md").read_text()
 SECTION_ORDER = ("environment", "issue", "root_cause", "diagnostic", "resolution", "procedure", "prerequisites", "body")
 
 
@@ -35,9 +43,21 @@ def doc_id(d: dict) -> str:
     return d.get("doc_id") or re.sub(r"^https?://[^/]+/|(/index\.html)+$", "", d["url"]).strip("/")
 
 
+def version_text(v: dict) -> str:
+    """A D25 version object as text: {major: 4, minor: 2, op: "ge"} -> "4.2+"."""
+    return (
+        f"{v['major']}"
+        + (f".{v['minor']}" if v.get("minor") is not None else ".x")
+        + ("+" if v.get("op") == "ge" else "")
+    )
+
+
 def doc_text(d: dict, limit: int = 6000) -> str:
-    parts = [f"Title: {d['title']}", f"Products: {', '.join(d.get('products', []))}",
-             f"Versions: {', '.join(d.get('versions', []))}"]
+    parts = [
+        f"Title: {d['title']}",
+        f"Products: {', '.join(d.get('products', []))}",
+        f"Versions: {', '.join(version_text(v) for v in d.get('versions', [])) or 'unknown'}",
+    ]
     for kind in SECTION_ORDER:
         for s in d.get("sections", []):
             if s.get("type") == kind and s.get("text"):
@@ -45,10 +65,41 @@ def doc_text(d: dict, limit: int = 6000) -> str:
     return "\n\n".join(parts)[:limit]
 
 
+def words(text: str) -> list[str]:
+    return re.findall(r"[a-z0-9]+", text.lower())
+
+
+def shared_phrase(question: str, text: str, n: int = 4) -> str:
+    """The first run of n words the question repeats from the text, or "" (the anti-circularity check, D28)."""
+    q, t = words(question), " " + " ".join(words(text)) + " "
+    return next((" ".join(q[i : i + n]) for i in range(len(q) - n + 1) if f" {' '.join(q[i : i + n])} " in t), "")
+
+
+def doc_filter_text(d: dict) -> str:
+    """Title, Environment section and taxonomy tags: what --text matches."""
+    env = " ".join(s["text"] for s in d.get("sections", []) if s.get("type") == "environment")
+    tags = " ".join(v for vs in (d.get("taxonomy") or {}).values() for v in vs)
+    return f"{d['title']}\n{env}\n{tags}"
+
+
+def customer_voice(client: httpx.Client, v: dict, text: str, usage: dict) -> bool:
+    """Make v["customer_question"] free of document wording, with one rewrite round; False if it still is not."""
+    q = v.get("customer_question") or ""
+    if q and (phrase := shared_phrase(q, text)):
+        req = json.dumps({"question": q, "repeated_phrase": phrase}, ensure_ascii=False)
+        try:
+            q = ask(client, req, usage, REWRITE_PROMPT, ("customer_question",))["customer_question"]
+        except Exception as e:  # noqa: BLE001  (the case falls back to the document-wording question)
+            print(f"  rewrite failed: {type(e).__name__}", file=sys.stderr)
+            return False
+        v["customer_question"] = q
+    return bool(q) and not shared_phrase(q, text)
+
+
 def used_sources() -> set[str]:
     out = set()
     for f in (HERE / "cases").glob("*.toml"):
-        out |= set(re.findall(r'^source\s*=\s*"([^"]+)"', f.read_text(), re.M))
+        out |= set(re.findall(r'^source\s*=\s*"([^"]+)"', f.read_text(), re.MULTILINE))
     return out
 
 
@@ -69,20 +120,29 @@ def first_json(text: str) -> dict:
     return json.JSONDecoder().raw_decode(text[i:])[0]
 
 
-def ask(client: httpx.Client, text: str) -> dict:
-    body = {"model": os.environ["SMALL_LLM_MODEL"], "temperature": 0, "seed": 123, "max_tokens": 2000,
-            "messages": [{"role": "system", "content": PROMPT}, {"role": "user", "content": text}]}
-    if r := os.getenv("SMALL_LLM_REASONING", "low"):
-        body["reasoning_effort"] = r
-    url = os.environ["SMALL_LLM_BASE_URL"].rstrip("/") + "/chat/completions"
-    headers = {"Authorization": f"Bearer {os.getenv('SMALL_LLM_API_KEY', 'none')}"}
+def ask(client: httpx.Client, text: str, usage: dict, prompt: str = PROMPT, required: tuple = ("question",)) -> dict:
+    s = get_settings()
+    body = {
+        "model": s.small_llm_model,
+        "temperature": 0,
+        "seed": 123,
+        "max_tokens": 2000,
+        "messages": [{"role": "system", "content": prompt}, {"role": "user", "content": text}],
+    }
+    if s.small_llm_reasoning:
+        body["reasoning_effort"] = s.small_llm_reasoning
+    url = s.small_llm_base_url.rstrip("/") + "/chat/completions"
+    headers = {"Authorization": f"Bearer {s.small_llm_api_key.get_secret_value() or 'none'}"}
     last = None
     for _ in range(2):
         try:
             r = client.post(url, json=body, headers=headers, timeout=120)
             r.raise_for_status()
-            v = first_json(r.json()["choices"][0]["message"]["content"] or "")
-            if v.get("question") and isinstance(v.get("facts"), list):
+            data = r.json()
+            for k in ("prompt_tokens", "completion_tokens"):
+                usage[k] = usage.get(k, 0) + data.get("usage", {}).get(k, 0)
+            v = first_json(data["choices"][0]["message"]["content"] or "")
+            if all(v.get(k) for k in required) and (prompt != PROMPT or isinstance(v.get("facts"), list)):
                 return v
             last = ValueError(f"incomplete answer: {list(v)}")
         except Exception as e:  # noqa: BLE001
@@ -90,22 +150,40 @@ def ask(client: httpx.Client, text: str) -> dict:
     raise last
 
 
-def case_toml(d: dict, v: dict, as_screen: bool, split: str, near: bool = False) -> str:
+def case_toml(d: dict, v: dict, as_screen: bool, split: str, near: bool = False, customer: bool = False) -> str:
     did = doc_id(d)
     cid = "gen_" + re.sub(r"\W+", "_", did.split("/")[-1] or did)[-40:] + ("_near" if near else "")
-    lines = ["[[case]]", f'id = "{cid}"', f'split = "{split}"', 'status = "draft"',
-             f"tags = {toml_list(['generated', d.get('kind', 'doc')] + (['near-miss'] if near else []) + (['screen'] if as_screen else []))}",
-             f'source = "{d["url"]}"', f'# title: {d["title"][:120]}', "", "[[case.turns]]"]
+    lines = [
+        "[[case]]",
+        f'id = "{cid}"',
+        f'split = "{split}"',
+        'status = "draft"',
+        f"tags = {toml_list(['generated', d.get('kind', 'doc')] + (['near-miss'] if near else []) + (['screen'] if as_screen else []) + (['customer-voice'] if customer else []))}",
+        f'source = "{d["url"]}"',
+        f"# title: {d['title'][:120]}",
+        "",
+        "[[case.turns]]",
+    ]
     if near:
-        lines += [f"text = {toml_str(v['near_miss'])}", "[case.turns.expect]", 'match = ["partial", "none"]',
-                  "# near miss: the same symptom, another version or setup; this document must not be an exact match"]
+        lines += [
+            f"text = {toml_str(v['near_miss'])}",
+            "[case.turns.expect]",
+            'match = ["partial", "none"]',
+            "# near miss: the same symptom, another version or setup; this document must not be an exact match",
+        ]
     else:
         if as_screen and v.get("screen"):
             lines += ['text = "Can you take a look?"', f"screen = {toml_str(v['screen'])}"]
         else:
-            lines += [f"text = {toml_str(v['question'])}"]
-        lines += ["[case.turns.expect]", f"candidates_any = {toml_list([did])}", f"selected_any = {toml_list([did])}",
-                  'match = ["exact"]', f"cited_any = {toml_list([did])}", f"facts = {toml_list(v['facts'][:5])}"]
+            lines += [f"text = {toml_str(v['customer_question'] if customer else v['question'])}"]
+        lines += [
+            "[case.turns.expect]",
+            f"candidates_any = {toml_list([did])}",
+            f"selected_any = {toml_list([did])}",
+            'match = ["exact"]',
+            f"cited_any = {toml_list([did])}",
+            f"facts = {toml_list(v['facts'][:5])}",
+        ]
         if v.get("product"):
             lines.append(f"product = {json.dumps(v['product'])}")
     return "\n".join(lines) + "\n"
@@ -117,39 +195,57 @@ def main() -> None:
     ap.add_argument("--n", type=int, default=20)
     ap.add_argument("--kind", default="solution")
     ap.add_argument("--product", default="")
-    ap.add_argument("--screen", type=float, default=0.4)
+    ap.add_argument("--text", default="")
+    ap.add_argument("--screen", type=float, default=0.3)
+    ap.add_argument("--customer", type=float, default=0.8)
     ap.add_argument("--near-miss", type=float, default=0.25)
-    ap.add_argument("--test-share", type=float, default=0.2)
+    ap.add_argument("--test-share", type=float, default=0.3)
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--out", default=str(HERE / "cases" / f"drafts_{time.strftime('%Y%m%d_%H%M')}.toml"))
     args = ap.parse_args()
 
     rng, used = random.Random(args.seed), used_sources()
-    docs = [json.loads(line) for line in open(args.docs) if line.strip()]
-    docs = [d for d in docs if d.get("kind") == args.kind and d["url"] not in used
-            and (not args.product or any(args.product.lower() in p.lower() for p in d.get("products", [])))
-            and any(s.get("type") in ("resolution", "procedure", "body") for s in d.get("sections", []))]
+    with Path(args.docs).open() as f:  # not splitlines(): it also splits on U+2028 inside JSON strings
+        docs = [json.loads(line) for line in f if line.strip()]
+    docs = [
+        d
+        for d in docs
+        if d.get("kind") == args.kind
+        and d["url"] not in used
+        and (not args.product or any(re.search(args.product, p, re.IGNORECASE) for p in d.get("products", [])))
+        and (not args.text or re.search(args.text, doc_filter_text(d), re.IGNORECASE))
+        and any(s.get("type") in ("resolution", "procedure", "body") for s in d.get("sections", []))
+    ]
     rng.shuffle(docs)
-    out, made = [f"# Drafted by gen_cases.py on {time.strftime('%Y-%m-%d %H:%M')}: verify each case, then set status = \"verified\".\n"], 0
+    out, made = (
+        [
+            f'# Drafted by gen_cases.py on {time.strftime("%Y-%m-%d %H:%M")}: verify each case, then set status = "verified".\n'
+        ],
+        0,
+    )
+    usage, customer_n = {}, 0
     with httpx.Client() as client:
         for d in docs:
             if made >= args.n:
                 break
             try:
-                v = ask(client, doc_text(d))
+                v = ask(client, doc_text(d), usage)
             except Exception as e:  # noqa: BLE001
                 print(f"skip {d['url']}: {type(e).__name__} {str(e)[:80]}", file=sys.stderr)
                 continue
             h = int(hashlib.sha1(doc_id(d).encode()).hexdigest(), 16) % 1000 / 1000
             split = "test" if h < args.test_share else "dev"
-            out.append(case_toml(d, v, rng.random() < args.screen, split))
+            as_screen = rng.random() < args.screen and bool(v.get("screen"))
+            customer = not as_screen and rng.random() < args.customer and customer_voice(client, v, doc_text(d), usage)
+            customer_n += customer
+            out.append(case_toml(d, v, as_screen, split, customer=customer))
             if v.get("near_miss") and rng.random() < args.near_miss:
                 out.append(case_toml(d, v, False, split, near=True))
             made += 1
             print(f"{made:3}/{args.n} {doc_id(d)}  {v['question'][:70]}")
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text("\n".join(out))
-    print(f"\nwrote {made} draft case(s) to {args.out}")
+    print(f"\nwrote {made} draft case(s) to {args.out}; customer-voice {customer_n}/{made}; tokens {usage}")
 
 
 if __name__ == "__main__":

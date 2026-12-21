@@ -81,10 +81,16 @@ Format: ID, decision, why, alternatives, evidence, status (confirmed | proposed 
   `num_batch` 8192 too, 8,192 tokens embed (about 5 s) and 8,200 fail. An embed error on a chunk is a hard failure in ingest, never a silent
   skip. RHEL: `setsebool -P container_use_devices on`, else TEI runs on CPU. Reranker batches: TEI accepts at most
   32 texts per `/rerank` call (413 above that, phase 0); the client splits the top 50 into batches of 32, no change
-  on the box. Final model choice by the retrieval eval. Status: confirmed (2026-12-20).
+  on the box. Final model choice by the retrieval eval.
+  Verified setup (2026-12-20, by the user on the box): Ollama 0.30.2 (`override.conf`: `OLLAMA_VULKAN=0`,
+  `CUDA_DEVICE_ORDER=PCI_BUS_ID`, `CUDA_VISIBLE_DEVICES=0`, `OLLAMA_KEEP_ALIVE=-1`) and TEI 1.8.3 (Quadlet,
+  pinned by UUID) both on GPU 0 (`GPU-74c5a0e8-d23f-2f09-854b-16d132756b04`); GPU 1 free. Linger on,
+  `container_use_devices` on, 1.4 TB free, ports 11434 and 8082 open. A 2,000-word embed with `num_ctx` and
+  `num_batch` 8192 returns 1024 dimensions. Status: confirmed (2026-12-20).
 - **D8** Python 3.12 + uv, FastAPI, httpx, pydantic; podman compose; pytest. Added dependencies: `qdrant-client`
-  (the vector DB client), `httpx[http2]` (the portal's Apache truncates urllib replies, D11). Any other dependency
-  is asked first and recorded here. Status: confirmed (2026-12-20).
+  (the vector DB client), `httpx[http2]` (the portal's Apache truncates urllib replies, D11). `pydantic-settings` (typed settings from
+  two env files in order, D24), `lxml` (fast, well-known HTML parser; 160k+ pages make BeautifulSoup too slow). Python
+  is uv-managed 3.12 (`uv python pin 3.12`, not Anaconda). Any other dependency is asked first and recorded here. Status: confirmed (2026-12-20).
 - **D9** Answer model gpt-oss-120b (MaaS) at reasoning medium; small calls gpt-oss-20b at low (D12). Start model
   only: re-evaluate on answer accuracy (D0) once access is granted to qwen3-235b (131k context) and
   claude-sonnet-4-5. If the answer model changes to claude-sonnet-4-5, the judge (D20) must move to another family.
@@ -92,6 +98,48 @@ Format: ID, decision, why, alternatives, evidence, status (confirmed | proposed 
 - **D10** Structured answers + code verifier replace any post-hoc remover. Status: confirmed (2026-12-20).
 - **D23** Discovery samples (raw Solr and portal responses) are saved under `data/discovery/` (git-ignored), never
   committed. Status: confirmed (2026-12-20).
+
+- **D24** Settings split: `config.env` holds every non-secret setting (`*_URL`, `*_MODEL`, `*_REASONING`,
+  `LLM_SEED`, `LLM_MAX_TOKENS`); it is committed and Claude Code may read it. `.env` holds only secrets
+  (`*_API_KEY`, `HF_TOKEN`), is git-ignored and never read by Claude Code. The settings module loads `config.env`
+  first, then `.env`. Templates: `config.env.example`, `.env.example`. Why: Claude Code needs the URLs for checks
+  and discovery without touching secrets. Status: confirmed (2026-12-20).
+- **D25** Product and version metadata for solutions and articles (`portal-protected` has no such fields):
+  (1) use source tags if they exist (live HTML page or another core); (2) otherwise rule-based extraction from the
+  Environment section against a fixed product list (OCP, RHOAI, RHEL, Podman, with versions); (3) the small LLM
+  fills only what the rules miss, and only from that list; (4) store "unknown" instead of guessing; (5) version is
+  a soft filter: boost matches, keep unknowns, drop only clear mismatches; the answer states which versions the
+  source applies to; (6) acceptance: 100 solutions hand-labelled with the user, >= 95% precision before the filter
+  is used. Phase 0 checks (1) on 10 real solutions (docs/DISCOVERY.md). Status: confirmed method; the filter is
+  gated by (6).
+
+- **D26** Ingest sources (phase 0 discovery, docs/DISCOVERY.md section 9). (1) HTML from httpd for all content,
+  Solr (`/query` handler, per core) only for enumeration and metadata; Solr `main_content` loses code blocks and
+  steps. (2) `portal-rag` chunks are not used (no solutions, chunks cross sections, other embedder). (3) OCP docs from
+  html-single books; a version without a book falls back to topic pages; RHEL 10 from topic pages. (4) Doc versions:
+  not End of life per the life cycle MCP, plus RHEL 8-10. (5) Podman: RHEL/OCP-tagged solutions naming podman, plus
+  solutions tagged Podman Desktop; docs: RHEL container titles and Podman Desktop. (6) Every solution page fetched once
+  (<= 5 concurrent), raw HTML cached under `data/`, parsed offline. Status: confirmed (2026-12-20).
+- **D27** Sandbox and secrets at runtime. Claude Code's Bash sandbox (user's `.claude/settings.local.json`) allows
+  192.168.1.211 (portal, Solr) and runs `uv run *` outside the sandbox, so the app, the eval and gen_cases read `.env`
+  through the settings loader (D24). Claude Code itself still never reads `.env`. Code never prints or logs secret
+  values: the settings module masks secrets in its repr, traces and errors carry no keys or auth headers.
+  Status: confirmed (2026-12-20).
+
+- **D28** Phase 1 scope and golden set v0. Solution and article fetch + parse move from phase 2 into phase 1, so
+  generated cases come from the real parser. Golden set: about 80 drafts so that >= 60 survive the user's check;
+  >= 20 fixed in the test split, chosen before any run (generated cases by doc-id hash, scenarios assigned by hand);
+  grow to 150+ by phase 4. Against circularity: at least half of the generated questions describe the symptom as a
+  customer would, without the document's wording; near-miss cases kept. At least 3 "no answer in the KB" cases where
+  the correct behaviour is to say so. Mix: OCP 12, RHEL 10, RHOAI 6, Podman 6, articles 4, plus near-misses,
+  scenarios and flow_v1. Case files are committed (short KB-derived text only: questions, error strings, key facts;
+  never whole documents or chunks). The eval gets a retrieval-only mode (`/v1/search`) for the phase 3 gate.
+  Status: confirmed (2026-12-20).
+  Notes from building it: no solution carries a "Podman Desktop" tag (0 of 154,458), so Podman cases come from
+  RHEL/OCP solutions naming podman (751). Case sampling (eval data only, not system code) requires OCP 4/5 or
+  RHEL 8/9/10 in the Environment, since older versions are not what current customers ask about. Customer-voice
+  questions get one rewrite round when they share a 4-word run with the document; Podman questions still keep
+  their command wording often, so 7 extra customer-voice cases were generated to reach 33 of 64 (52%).
 
 ## Open questions (ask the user at kickoff)
 

@@ -1,0 +1,198 @@
+# Drafted by gen_cases.py on 2026-12-20 18:50: verify each case, then set status = "verified".
+
+[[case]]
+id = "gen_7144817"
+split = "test"
+status = "draft"
+tags = ["generated", "solution"]
+source = "http://192.168.1.211:8080/solutions/7144817"
+# title: Prevent sensitive build arguments from appearing in podman image history
+
+[[case.turns]]
+text = "I built a podman image with a password in a build argument and now I see the password in the image history. How do I keep it hidden?"
+[case.turns.expect]
+candidates_any = ["solutions/7144817"]
+selected_any = ["solutions/7144817"]
+match = ["exact"]
+cited_any = ["solutions/7144817"]
+facts = ["Use podman build secrets with --secret option", "Mount the secret only during the required RUN step using --mount=type=secret,id=mysecret", "The secret file is not stored in the image metadata", "Example: podman build --secret id=mysecret,src=password.txt -t secret-demo -f Containerfile ."]
+product = "Red Hat Enterprise Linux"
+
+[[case]]
+id = "gen_7144817_near"
+split = "test"
+status = "draft"
+tags = ["generated", "solution", "near-miss"]
+source = "http://192.168.1.211:8080/solutions/7144817"
+# title: Prevent sensitive build arguments from appearing in podman image history
+
+[[case.turns]]
+text = "I used a build argument to pass a password on RHEL 7 with podman 3.x and the secret still shows up in the history."
+[case.turns.expect]
+match = ["partial", "none"]
+# near miss: the same symptom, another version or setup; this document must not be an exact match
+
+[[case]]
+id = "gen_5117111"
+split = "test"
+status = "draft"
+tags = ["generated", "solution"]
+source = "http://192.168.1.211:8080/solutions/5117111"
+# title: Running sudo before Buildah while logging in a registry results in a failure
+
+[[case.turns]]
+text = "When I run sudo buildah from a Red Hat registry after logging in with podman, I get an \"invalid username/password\" error."
+[case.turns.expect]
+candidates_any = ["solutions/5117111"]
+selected_any = ["solutions/5117111"]
+match = ["exact"]
+cited_any = ["solutions/5117111"]
+facts = ["/run/containers/%d/auth.json is the default path for buildah", "podman stores auth.json in /run/user/0/containers/auth.json", "copying /run/user/1000/containers/auth.json to /run/containers/1000/auth.json resolves the issue", "podman-1.9.1-2.module+el8.2.1+6465+1a51e8b6.x86_64 fixes the bug"]
+product = "Red\u00a0Hat Enterprise Linux"
+
+[[case]]
+id = "gen_7002259"
+split = "test"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/7002259"
+# title: docker/podman unables to build ubi9 image  on RHEL7
+
+[[case.turns]]
+text = "I tried to build a container on my RHEL7 server using a UBI9 base image, but the build stops with a DNS error and I can't get any packages installed. I just want to build a simple image with vim installed."
+[case.turns.expect]
+candidates_any = ["solutions/7002259"]
+selected_any = ["solutions/7002259"]
+match = ["exact"]
+cited_any = ["solutions/7002259"]
+facts = ["Running a RHEL9 container image on an RHEL7 host is not supported", "The error occurs during yum metadata download for rhel-9-for-x86_64-baseos-rpms", "The DNS resolution error is caused by getaddrinfo() thread failure", "Use the Red Hat Enterprise Linux Container Compatibility Matrix for supported combinations"]
+product = "Red Hat OpenShift Container Platform"
+
+[[case]]
+id = "gen_3947501"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution"]
+source = "http://192.168.1.211:8080/solutions/3947501"
+# title: Unable to create podman volumes when building from a Dockerfile
+
+[[case.turns]]
+text = "When I run podman build with a Dockerfile that has a VOLUME instruction, the volume never appears in podman volume ls."
+[case.turns.expect]
+candidates_any = ["solutions/3947501"]
+selected_any = ["solutions/3947501"]
+match = ["exact"]
+cited_any = ["solutions/3947501"]
+facts = ["The Dockerfile uses VOLUME abc", "podman build completes successfully", "podman volume ls shows no new volumes", "The issue is tracked in RHBZ 1674519"]
+product = "Red Hat Enterprise Linux"
+
+[[case]]
+id = "gen_7106322"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution"]
+source = "http://192.168.1.211:8080/solutions/7106322"
+# title: Why are rootless containers unable to connect to a service running on the container host after upgrading to Podman 5.2.X
+
+[[case.turns]]
+text = "Rootless containers can’t reach a host service after upgrading to Podman 5.2 on RHEL 9.5"
+[case.turns.expect]
+candidates_any = ["solutions/7106322"]
+selected_any = ["solutions/7106322"]
+match = ["exact"]
+cited_any = ["solutions/7106322"]
+facts = ["Copy /usr/share/containers/containers.conf to /etc/containers/containers.conf or to ~/.config/containers/containers.conf", "Edit containers.conf and uncomment pasta_options", "Set pasta_options = [\"-a\", \"10.0.2.100\", \"-n\", \"24\", \"-g\", \"10.0.2.2\", \"--dns-forward\", \"10.0.2.3\"]", "Restart containers after changing the config"]
+product = "Red Hat Enterprise Linux"
+
+[[case]]
+id = "gen_6384241"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution"]
+source = "http://192.168.1.211:8080/solutions/6384241"
+# title: How do I install a package on a ubi-micro container using the container host's repositories?
+
+[[case.turns]]
+text = "How do I install a package inside a ubi‑micro container using the host’s repositories?"
+[case.turns.expect]
+candidates_any = ["solutions/6384241"]
+selected_any = ["solutions/6384241"]
+match = ["exact"]
+cited_any = ["solutions/6384241"]
+facts = ["Use yum with --installroot $micromount", "Add --setopt=reposdir=/etc/yum.repos.d/ to point to host repos", "Specify --releasever 8", "Include --setopt install_weak_deps=false --nodocs -y postgresql"]
+product = "Red\u00a0Hat\u00a0Enterprise\u00a0Linux"
+
+[[case]]
+id = "gen_5891071"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution"]
+source = "http://192.168.1.211:8080/solutions/5891071"
+# title: How to configure login to internal OpenShift registry without entering  username/Password everytime
+
+[[case.turns]]
+text = "After I run `docker logout` I have to re-enter my username and password every time I log in to the OpenShift registry."
+[case.turns.expect]
+candidates_any = ["solutions/5891071"]
+selected_any = ["solutions/5891071"]
+match = ["exact"]
+cited_any = ["solutions/5891071"]
+facts = ["Create a base64 auth token with `echo -n 'username:password' | base64`", "Create or edit `${HOME}/.docker/config.json` with the auth token under `auths` for the registry", "Use `podman login registry.redhat.io` after setting the config", "Add multiple registries by adding more entries under `auths`"]
+product = "Red Hat OpenShift Container Platform"
+
+[[case]]
+id = "gen_5891071_near"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "near-miss"]
+source = "http://192.168.1.211:8080/solutions/5891071"
+# title: How to configure login to internal OpenShift registry without entering  username/Password everytime
+
+[[case.turns]]
+text = "I need to avoid re-entering credentials when logging into the Docker Hub registry on a non-OpenShift system."
+[case.turns.expect]
+match = ["partial", "none"]
+# near miss: the same symptom, another version or setup; this document must not be an exact match
+
+[[case]]
+id = "gen_4159321"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution"]
+source = "http://192.168.1.211:8080/solutions/4159321"
+# title: Are non-root users unable to use podman in Red Hat Enterprise Linux 7.6 or lower?
+
+[[case.turns]]
+text = "When I try to run podman as a normal user I get \"ERRO[0000] error creating libpod runtime: exit status 1\"."
+[case.turns.expect]
+candidates_any = ["solutions/4159321"]
+selected_any = ["solutions/4159321"]
+match = ["exact"]
+cited_any = ["solutions/4159321"]
+facts = ["Rootless podman requires the binaries newuidmap and newgidmap", "These binaries are missing on RHEL 7.6 and earlier", "Rootless containers are supported only on RHEL 7.8GA and later"]
+product = "Red Hat Enterprise Linux"
+
+[[case]]
+id = "gen_5631111"
+split = "test"
+status = "draft"
+tags = ["generated", "solution", "screen"]
+source = "http://192.168.1.211:8080/solutions/5631111"
+# title: Accessing OpenShift 4 internal registry from bastion host .
+
+[[case.turns]]
+text = "Can you take a look?"
+screen = '''
+# podman login image-registry-openshift-image-registry.apps.example.com
+Username: admin
+Password: 
+Error: error authenticating creds for "image-registry-openshift-image-registry.apps.example.com": error pinging docker registry image-registry-openshift-image-registry.apps.example.com: Get https://image-registry-openshift-image-registry.apps.example.com/v2/: x509: certificate signed by unknown authority
+# 
+'''
+[case.turns.expect]
+candidates_any = ["solutions/5631111"]
+selected_any = ["solutions/5631111"]
+match = ["exact"]
+cited_any = ["solutions/5631111"]
+facts = ["Use podman login with --tls-verify=false or add the registry to /etc/containers/registries.conf under [registries.insecure]", "Alternatively extract the router CA with oc extract secret/router-ca --keys=tls.crt -n openshift-ingress-operator and add it to /etc/pki/ca-trust/source/anchors/ then run update-ca-trust and restart docker or podman", "After adding the insecure flag or trusted CA, login with podman login -u <user> -p $(oc whoami -t) default-route-openshift-image-registry.apps.ocp.com"]
+product = "Red Hat OpenShift Container Platform"

@@ -31,8 +31,9 @@ When the Mac sleeps, the API is down. Fine for development. Move the API to an a
    mkdir -p ~/kb-assistant && cd ~/kb-assistant
    unzip ~/Downloads/kb-assistant-v2-pack.zip
    git init && git add -A && git commit -m "Build pack"
+   cp config.env.example config.env   # non-secret settings (URLs, models); committed
    cp .env.example .env && chmod 600 .env
-   nano .env            # fill in the values yourself; Claude Code is denied reading it
+   nano .env            # secrets only (API keys, HF_TOKEN); Claude Code is denied reading it
    ```
 5. **Check the harness** (no services needed):
    ```bash

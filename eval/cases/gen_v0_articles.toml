@@ -1,0 +1,127 @@
+# Drafted by gen_cases.py on 2026-12-20 18:50: verify each case, then set status = "verified".
+
+[[case]]
+id = "gen_216613"
+split = "test"
+status = "draft"
+tags = ["generated", "article"]
+source = "http://192.168.1.211:8080/articles/216613"
+# title: Fencing in Red Hat Enterprise Linux: Methods, Use Cases, and Failover
+
+[[case.turns]]
+text = "How do I manually trigger fencing on a RHEL cluster node?"
+[case.turns.expect]
+candidates_any = ["articles/216613"]
+selected_any = ["articles/216613"]
+match = ["exact"]
+cited_any = ["articles/216613"]
+facts = ["Fencing disconnects a node from the cluster’s shared storage to protect data integrity", "It can be invoked manually using fence agents from the command line", "The process removes the node from the cluster and stops its I/O to shared storage", "Testing failover involves manually calling the fence agent and observing cluster behavior"]
+product = "Red Hat Enterprise Linux"
+
+[[case]]
+id = "gen_10547"
+split = "test"
+status = "draft"
+tags = ["generated", "article", "screen"]
+source = "http://192.168.1.211:8080/articles/10547"
+# title: How do I install Red Hat Enterprise Linux from a console?
+
+[[case.turns]]
+text = "Can you take a look?"
+screen = '''
+$ linux console=ttyS0
+$ 
+'''
+[case.turns.expect]
+candidates_any = ["articles/10547"]
+selected_any = ["articles/10547"]
+match = ["exact"]
+cited_any = ["articles/10547"]
+facts = ["Attach a terminal to the machine’s serial console", "Boot from DVD or PXE", "At the boot prompt type \"linux console=ttyS0\" or \"linux console=ttyS0,baud rate\"", "If using COM2, use ttyS1", "Omitting baud rate defaults to 9600 bps"]
+product = "Red Hat Enterprise Linux"
+
+[[case]]
+id = "gen_7136179"
+split = "dev"
+status = "draft"
+tags = ["generated", "article", "customer-voice"]
+source = "http://192.168.1.211:8080/articles/7136179"
+# title: Using RHAI trainers for progress tracking and checkpointing
+
+[[case.turns]]
+text = "I’m running a HuggingFace model training on OpenShift AI and I keep losing progress when the pods get evicted or the node is drained. I want the training to automatically save checkpoints so I can resume later, but I’m not sure how to set that up."
+[case.turns.expect]
+candidates_any = ["articles/7136179"]
+selected_any = ["articles/7136179"]
+match = ["exact"]
+cited_any = ["articles/7136179"]
+facts = ["pip install \"kubeflow @ git+https://github.com/opendatahub-io/kubeflow-sdk.git@v0.2.1+rhai0\"", "Create a PVC with ReadWriteMany access mode", "Use output_dir=\"pvc://training-checkpoints/checkpoints\" in TransformersTrainer", "JIT checkpointing is enabled by default for TransformersTrainer", "Checkpoint is saved to /mnt/kubeflow-checkpoints on all pods"]
+product = "Red Hat OpenShift AI"
+
+[[case]]
+id = "gen_7136179_near"
+split = "dev"
+status = "draft"
+tags = ["generated", "article", "near-miss"]
+source = "http://192.168.1.211:8080/articles/7136179"
+# title: Using RHAI trainers for progress tracking and checkpointing
+
+[[case.turns]]
+text = "I’m using Kubeflow on a bare‑metal cluster and want to enable checkpointing, but I don’t have a shared filesystem."
+[case.turns.expect]
+match = ["partial", "none"]
+# near miss: the same symptom, another version or setup; this document must not be an exact match
+
+[[case]]
+id = "gen_5946171"
+split = "test"
+status = "draft"
+tags = ["generated", "article", "customer-voice"]
+source = "http://192.168.1.211:8080/articles/5946171"
+# title: Enabling SELinux with SAP HANA DB
+
+[[case.turns]]
+text = "I have a RHEL 8 server running SAP HANA and I want to make sure SELinux is turned on and working. I tried to change the config file but the system still boots with SELinux disabled. What steps do I need to follow to enable it and verify it’s active?"
+[case.turns.expect]
+candidates_any = ["articles/5946171"]
+selected_any = ["articles/5946171"]
+match = ["exact"]
+cited_any = ["articles/5946171"]
+facts = ["# getenforce", "# sestatus", "# grubby --args=\"selinux=0\" --update-kernel=ALL", "# sed -i 's/(SELINUX=enforcing|SELINUX=permissive)/SELINUX=disabled/g' /etc/selinux/config", "# fixfiles onboot"]
+product = "Red Hat Enterprise Linux for SAP Solutions"
+
+[[case]]
+id = "gen_7783"
+split = "dev"
+status = "draft"
+tags = ["generated", "article", "customer-voice"]
+source = "http://192.168.1.211:8080/articles/7783"
+# title: Why does my Intel DQ35JO or DQ35MP-based system not boot when I try to perform the initial installation of Red Hat Enter
+
+[[case.turns]]
+text = "I have an Intel DQ35JO computer and I’m trying to install the Linux 5.1 distribution from the DVD. After I boot from the DVD and type the usual install command, the machine just stops and never reaches the installer. I’ve tried a few things but nothing works."
+[case.turns.expect]
+candidates_any = ["articles/7783"]
+selected_any = ["articles/7783"]
+match = ["exact"]
+cited_any = ["articles/7783"]
+facts = ["Use the kernel parameter pci=nommconf", "Enter it at the boot prompt: boot: linux pci=nommconf", "The parameter is not needed for RHEL 5.2 or newer"]
+product = "Red Hat Enterprise Linux"
+
+[[case]]
+id = "gen_2153451"
+split = "dev"
+status = "draft"
+tags = ["generated", "article"]
+source = "http://192.168.1.211:8080/articles/2153451"
+# title: Red Hat Enterprise Linux 6 & 7 FasTrack program deprecation
+
+[[case.turns]]
+text = "Why is Red Hat ending the FasTrack update process?"
+[case.turns.expect]
+candidates_any = ["articles/2153451"]
+selected_any = ["articles/2153451"]
+match = ["exact"]
+cited_any = ["articles/2153451"]
+facts = ["FasTrack was a process that released non‑security, lower priority updates between regular minor releases.", "Red Hat is deprecating FasTrack because its development process now reviews low‑risk items for inclusion in regular minor releases or urgent batch updates.", "No new issues will be proposed for FasTrack; existing errata may still be released.", "The official deprecation will affect the 7.3 and 6.9 minor releases.", "For non‑urgent bugs that can’t wait for the next minor release, customers should contact their Red Hat Support representative for an accelerated fix via the regular batch update process."]
+product = "Red\u00a0Hat Enterprise Linux"

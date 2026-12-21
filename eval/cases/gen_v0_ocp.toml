@@ -1,0 +1,406 @@
+# Drafted by gen_cases.py on 2026-12-20 18:47: verify each case, then set status = "verified".
+
+[[case]]
+id = "gen_7090351"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution"]
+source = "http://192.168.1.211:8080/solutions/7090351"
+# title: [RHOCP] Ingress LoadBalancer Migration from AWS CLB to AWS NLB results in error: "ELB requires at least 8 free IP addres
+
+[[case.turns]]
+text = "After switching the default Ingress to an NLB I get an error that says \"ELB requires at least 8 free IP addresses in each subnet\"."
+[case.turns.expect]
+candidates_any = ["solutions/7090351"]
+selected_any = ["solutions/7090351"]
+match = ["exact"]
+cited_any = ["solutions/7090351"]
+facts = ["Check the AWS console to confirm that each subnet used by the NLB has at least 8 free IP addresses.", "Remove unused EgressIPs or delete the old CLB to free up IPs in the subnet.", "Delete the OpenShift IngressOperator and AWS CloudControllerManager pods so they can recreate the NLB.", "After freeing up IPs, the NLB will be provisioned correctly and the router will come up."]
+product = "Red Hat OpenShift Container Platform"
+
+[[case]]
+id = "gen_7143266"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/7143266"
+# title: Jenkins fails to start with "Unable to read config.xml" and "CannotResolveClassException: hudson.security.GlobalMatrixAu
+
+[[case.turns]]
+text = "I updated some Jenkins plugins and now the Jenkins pod keeps crashing. I see a message about not being able to read the config file and something about a missing class. I tried restarting the pod but it just keeps failing."
+[case.turns.expect]
+candidates_any = ["solutions/7143266"]
+selected_any = ["solutions/7143266"]
+match = ["exact"]
+cited_any = ["solutions/7143266"]
+facts = ["oc get dc/jenkins -o jsonpath='{.spec.template.spec.containers[0].image}'", "oc tag registry.redhat.io/ocp-tools-4/jenkins-rhel9@sha256:96eae5310d23f3f73dc552fc4bda4cbbc96d9d18e4199a1ee1986881afdf8335 openshift/jenkins:2"]
+product = "Red Hat OpenShift Container Platform"
+
+[[case]]
+id = "gen_6540591"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/6540591"
+# title: The image pull secret in the namespace is not used when using an ImageContentSourcePolicy,ImageDigestMirrorSet or ImageT
+
+[[case.turns]]
+text = "I set up a pull secret in my project to pull from a private registry, but when I add an ImageContentSourcePolicy to mirror the image, the secret is ignored and the pull fails with authentication required. I don’t understand why the secret isn’t being used."
+[case.turns.expect]
+candidates_any = ["solutions/6540591"]
+selected_any = ["solutions/6540591"]
+match = ["exact"]
+cited_any = ["solutions/6540591"]
+facts = ["ImageContentSourcePolicy or ImageDigestMirrorSet is configured in the cluster", "Pull secret defined in the namespace is not used when these policies are active", "The behavior is expected and documented", "No workaround is provided in the document", "Open a support case referencing RFE OCPSTRAT-3243"]
+product = "Red Hat OpenShift Container Platform"
+
+[[case]]
+id = "gen_6540591_near"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "near-miss"]
+source = "http://192.168.1.211:8080/solutions/6540591"
+# title: The image pull secret in the namespace is not used when using an ImageContentSourcePolicy,ImageDigestMirrorSet or ImageT
+
+[[case.turns]]
+text = "When using an ImageTagMirrorSet on OpenShift 3.x the pull secret is still used, but this document does not cover that scenario."
+[case.turns.expect]
+match = ["partial", "none"]
+# near miss: the same symptom, another version or setup; this document must not be an exact match
+
+[[case]]
+id = "gen_6999718"
+split = "test"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/6999718"
+# title: Is it possible to downgrade the service mesh operator?
+
+[[case.turns]]
+text = "I need to revert my service mesh to a previous release because of a bug. I tried updating the operator to an older version, but it didn’t work. What can I do?"
+[case.turns.expect]
+candidates_any = ["solutions/6999718"]
+selected_any = ["solutions/6999718"]
+match = ["exact"]
+cited_any = ["solutions/6999718"]
+facts = ["Downgrading the Operator is not supported", "You can downgrade the Service Mesh control plane by changing spec.version in ServiceMeshControlPlane", "Operator version number only indicates the currently installed Operator", "Operator version does not determine the deployed ServiceMeshControlPlane version"]
+product = "Red Hat OpenShift Container Platform"
+
+[[case]]
+id = "gen_6999718_near"
+split = "test"
+status = "draft"
+tags = ["generated", "solution", "near-miss"]
+source = "http://192.168.1.211:8080/solutions/6999718"
+# title: Is it possible to downgrade the service mesh operator?
+
+[[case.turns]]
+text = "I’m using OpenShift 4.12 and want to downgrade the Service Mesh Operator to 1.1.0, but the operator says it’s unsupported."
+[case.turns.expect]
+match = ["partial", "none"]
+# near miss: the same symptom, another version or setup; this document must not be an exact match
+
+[[case]]
+id = "gen_7008905"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "screen"]
+source = "http://192.168.1.211:8080/solutions/7008905"
+# title: Missing upgradeable annotation cloudcredential.openshift.io/upgradeable-to on cloudcredential.operator.openshift.io/clus
+
+[[case.turns]]
+text = "Can you take a look?"
+screen = '''
+$ oc get co cloud-credential -o yaml
+---
+apiVersion: config.openshift.io/v1
+kind: ClusterOperator
+metadata:
+  name: cloud-credential
+status:
+  conditions:
+  - lastTransitionTime: '2024-10-01T12:00:00Z'
+    message: Upgradeable annotation cloudcredential.openshift.io/upgradeable-to on cloudcredential.operator.openshift.io/cluster object needs updating before upgrade. See Manually Creating IAM documentation for instructions on preparing a cluster for upgrade.
+    reason: MissingUpgradeableAnnotation
+    status: 'False'
+    type: Upgradeable
+$
+'''
+[case.turns.expect]
+candidates_any = ["solutions/7008905"]
+selected_any = ["solutions/7008905"]
+match = ["exact"]
+cited_any = ["solutions/7008905"]
+facts = ["oc edit cloudcredential cluster", "metadata:\n  annotations:\n    cloudcredential.openshift.io/upgradeable-to: <version_number>", "<version_number> is the target release like 4.16.2", "For EUS‑to‑EUS upgrades you must repeat the annotation for each intermediate release", "The annotation change triggers the Upgradable status to become True"]
+product = "Red Hat OpenShift Container Platform"
+
+[[case]]
+id = "gen_6965211"
+split = "test"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/6965211"
+# title: CRI-O service constantly crashes in an endless loop in Red Hat OpenShift 4
+
+[[case.turns]]
+text = "I tried to start my OpenShift worker node, but it never becomes ready. The kubelet keeps restarting and I see a lot of core dumps. I can’t figure out why CRI‑O is dying over and over again."
+[case.turns.expect]
+candidates_any = ["solutions/6965211"]
+selected_any = ["solutions/6965211"]
+match = ["exact"]
+cited_any = ["solutions/6965211"]
+facts = ["A corruption occurred on the bbolt database used by CRI‑O", "CRI‑O panics producing a crash dump", "The node stays in NotReady state", "The kubelet service restarts continuously", "The stack trace shows a panic in github.com/cri‑o/cri‑o/vendor/go.etcd.io/bbolt.(*freelist).read"]
+product = "Red Hat OpenShift Container Platform"
+
+[[case]]
+id = "gen_7150694"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/7150694"
+# title: node-exporter pod enters CrashLoopBackOff with "panic: runtime error: invalid memory address or nil pointer dereference"
+
+[[case.turns]]
+text = "I have a server that uses Fibre Channel network cards and the node-exporter keeps crashing. The crash log mentions a panic in the fibrechannel collector, but I’m not sure why it’s happening or how to resolve it."
+[case.turns.expect]
+candidates_any = ["solutions/7150694"]
+selected_any = ["solutions/7150694"]
+match = ["exact"]
+cited_any = ["solutions/7150694"]
+facts = ["node-exporter crashes on every scrape due to fibrechannel collector reading /sys/class/fc_host/<host>/statistics/ and dereferencing a nil pointer", "the crash occurs only on nodes with Fibre Channel HBA adapters present in sysfs", "the issue is tracked in OCPBUGS-100376 and requires a support case for resolution"]
+product = "Red Hat OpenShift Container Platform"
+
+[[case]]
+id = "gen_7150694_near"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "near-miss"]
+source = "http://192.168.1.211:8080/solutions/7150694"
+# title: node-exporter pod enters CrashLoopBackOff with "panic: runtime error: invalid memory address or nil pointer dereference"
+
+[[case.turns]]
+text = "node-exporter pod crashes with a panic in the network collector on nodes with Intel NICs (not Fibre Channel)"
+[case.turns.expect]
+match = ["partial", "none"]
+# near miss: the same symptom, another version or setup; this document must not be an exact match
+
+[[case]]
+id = "gen_7006149"
+split = "test"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/7006149"
+# title: PAC GithAuth Secrets are Missing Owner References.
+
+[[case.turns]]
+text = "I’m using OpenShift Pipelines and after I delete a PipelineRun, the GitAuth token secret stays around and I can’t delete it manually. I think it’s a garbage‑collection issue but I’m not sure why it’s happening."
+[case.turns.expect]
+candidates_any = ["solutions/7006149"]
+selected_any = ["solutions/7006149"]
+match = ["exact"]
+cited_any = ["solutions/7006149"]
+facts = ["PAC GitAuth secrets are missing owner references", "The missing owner references prevent the GitAuth token from being garbage collected when a PipelineRun is deleted", "Upgrading to a newer version of OpenShift Pipelines resolves the issue"]
+product = "Red Hat OpenShift Container Platform"
+
+[[case]]
+id = "gen_7081783"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "screen"]
+source = "http://192.168.1.211:8080/solutions/7081783"
+# title: Running an AMQ broker on RHOCP with Read Only Root Filesystem
+
+[[case.turns]]
+text = "Can you take a look?"
+screen = '''
+$ oc get broker mybroker -o yaml
+# ...
+# No readOnlyRootFilesystem set
+$
+'''
+[case.turns.expect]
+candidates_any = ["solutions/7081783"]
+selected_any = ["solutions/7081783"]
+match = ["exact"]
+cited_any = ["solutions/7081783"]
+facts = ["Use resourceTemplates in the broker CR", "Patch a StatefulSet to set securityContext.readOnlyRootFilesystem: true for both containers and initContainers", "The patch must target kind: StatefulSet and spec.template.spec.containers and initContainers", "The broker operator creates the StatefulSet automatically", "The patch is applied via the broker CR’s resourceTemplates field"]
+product = "Red Hat AMQ"
+
+[[case]]
+id = "gen_7139702"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/7139702"
+# title: Support for label selectors and wildcard matching in KubeDescheduler namespace filters in RHOCP 4
+
+[[case.turns]]
+text = "I added \"prod-*\" to the namespace list in my KubeDescheduler configuration hoping it would match all production namespaces, but the descheduler still only sees the exact names I listed. I tried to run a command to view the KubeDescheduler cluster in YAML format and saw the list, but nothing changed."
+[case.turns.expect]
+candidates_any = ["solutions/7139702"]
+selected_any = ["solutions/7139702"]
+match = ["exact"]
+cited_any = ["solutions/7139702"]
+facts = ["oc get kubedescheduler cluster -o yaml", "spec.profileCustomizations.namespaces.included: - prod-*", "KubeDescheduler only accepts explicit namespace names, not wildcards"]
+product = "Red Hat OpenShift Container Platform"
+
+[[case]]
+id = "gen_4648131"
+split = "test"
+status = "draft"
+tags = ["generated", "solution", "screen"]
+source = "http://192.168.1.211:8080/solutions/4648131"
+# title: During cluster initialization boot sequence hangs on "kernel: random: crng init done."  in Red Hat OpenShift Container P
+
+[[case.turns]]
+text = "Can you take a look?"
+screen = '''
+$ journalctl | grep "crypto/rand"
+Oct 30 14:48:03 localhost ignition[725]: crypto/rand: blocked for 60 seconds waiting to read random data from the kernel
+Oct 30 14:57:54 localhost systemd-journald[263]: Missed 2 kernel messages
+Oct 30 14:57:54 localhost kernel: random: crng init done
+$ 
+'''
+[case.turns.expect]
+candidates_any = ["solutions/4648131"]
+selected_any = ["solutions/4648131"]
+match = ["exact"]
+cited_any = ["solutions/4648131"]
+facts = ["Set kernel parameter random.trust_cpu=on to use RDRAND during early boot", "Enable RDRAND passthrough in ESXi by setting EVC mode to at least Ivy Bridge and ensuring BIOS supports the feature", "RHEL does not enable CONFIG_RANDOM_TRUST_CPU by default, so the kernel blocks until entropy is available"]
+product = "Red Hat OpenShift Container Platform"
+
+[[case]]
+id = "gen_6898271"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/6898271"
+# title: libnmstate.error.NmstateValueError: Failed to find suitable interface for saving DNS name servers
+
+[[case.turns]]
+text = "I was trying to give my node a fixed IP and set a custom route for a subnet, but the system keeps complaining that it can’t find a place to put the DNS servers. I thought it should work with a static route, but it just fails."
+[case.turns.expect]
+candidates_any = ["solutions/6898271"]
+selected_any = ["solutions/6898271"]
+match = ["exact"]
+cited_any = ["solutions/6898271"]
+facts = ["Static DNS can only be configured when the interface has a static default gateway or when DHCP is disabled with InterfaceIP.AUTO_DNS: False", "The error occurs because the node network policy uses a static route (10.X.X.X/24) instead of a default route (0.0.0.0/0)", "To resolve, add a default route to the node network configuration policy", "The static route definition in the policy is: \nconfig:\n  - destination: 10.X.X.X/24\n    metric: 150\n    next-hop-address: 10.X.X.X\n    next-hop-interface: eno1\n    table-id: 254"]
+product = "Red Hat OpenShift Container Platform"
+
+[[case]]
+id = "gen_5728791"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/5728791"
+# title: Red Hat OpenShift Container Platform 4.6.13 container image list
+
+[[case.turns]]
+text = "I need to see every image that OpenShift 4.6.13 uses, but I can't find a command that shows them all. What should I run?"
+[case.turns.expect]
+candidates_any = ["solutions/5728791"]
+selected_any = ["solutions/5728791"]
+match = ["exact"]
+cited_any = ["solutions/5728791"]
+facts = ["openshift4/ose-cluster-autoscaler:v4.6.0-202101160045.p0", "openshift4/ose-baremetal-machine-controllers:v4.6.0-202101160045.p0", "openshift4/ose-cluster-etcd-rhel8-operator:v4.6.0-202101170043.p0", "openshift4/ose-cluster-monitoring-operator:v4.6.0-202101160045.p0", "openshift4/ose-cluster-network-operator:v4.6.0-202101160045.p0"]
+product = "Red Hat OpenShift Container Platform"
+
+[[case]]
+id = "gen_5135291"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution"]
+source = "http://192.168.1.211:8080/solutions/5135291"
+# title: How to only deploy ClusterLogForwarder in Red Hat OpenShift Container Platform 4 ?
+
+[[case.turns]]
+text = "How do I deploy only the ClusterLogForwarder and not the internal Elasticsearch in OpenShift 4?"
+[case.turns.expect]
+candidates_any = ["solutions/5135291"]
+selected_any = ["solutions/5135291"]
+match = ["exact"]
+cited_any = ["solutions/5135291"]
+facts = ["Use a ClusterLogging CR with collection.logs.fluentd: {} and type: fluentd to deploy only Fluentd", "Create a ClusterLogForwarder CR with inputs, outputs, and pipelines to forward logs to an external Elasticsearch", "For RHOCP 4.6+ use logging.openshift.io/v1 for both CRs; for older versions use logging.openshift.io/v1alpha1 LogForwarding CR and enable clusterlogging.openshift.io/logforwardingtechpreview annotation", "Set disableDefaultForwarding: true in LogForwarding to stop default forwarding to internal store", "Specify output type elasticsearch and URL of external ES in ClusterLogForwarder spec"]
+product = "Red Hat OpenShift Container Platform"
+
+[[case]]
+id = "gen_6025211"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/6025211"
+# title: Support for managed identity in Azure to fetch protected assets from Azure Storage during OpenShift Container Platform 4
+
+[[case.turns]]
+text = "We're installing OpenShift 4 on Azure and need to keep our Ignition files secure. We want to use Azure Storage but it doesn't let us protect the files so only the installer can download them. Is there a way to use a managed identity so the installer can fetch the files?"
+[case.turns.expect]
+candidates_any = ["solutions/6025211"]
+selected_any = ["solutions/6025211"]
+match = ["exact"]
+cited_any = ["solutions/6025211"]
+facts = ["Use a user‑assigned managed identity to access Azure Storage", "Red Hat is tracking this feature in RHBZ #RFE‑1773", "The feature is planned for a future release of OpenShift Container Platform 4"]
+product = "Red\u00a0Hat OpenShift Container Platform"
+
+[[case]]
+id = "gen_7050430"
+split = "test"
+status = "draft"
+tags = ["generated", "solution"]
+source = "http://192.168.1.211:8080/solutions/7050430"
+# title: Baremetal nodes are shutdown in a minute after powering on in RHOCP 4
+
+[[case.turns]]
+text = "Baremetal node shuts down a minute after I power it on from the console."
+[case.turns.expect]
+candidates_any = ["solutions/7050430"]
+selected_any = ["solutions/7050430"]
+match = ["exact"]
+cited_any = ["solutions/7050430"]
+facts = ["Check the BareMetalHost spec for .spec.online", "If .spec.online is false the cluster will keep the node powered down", "Patch the BareMetalHost to set .spec.online to true to allow the node to stay online"]
+product = "Red Hat OpenShift Container Platform"
+
+[[case]]
+id = "gen_6978943"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "screen"]
+source = "http://192.168.1.211:8080/solutions/6978943"
+# title: Scaling MachineSet with acceleratedNetworking is causing panic in machine-controller on OpenShift Container Platform 4
+
+[[case.turns]]
+text = "Can you take a look?"
+screen = '''
+$ oc get machines -n openshift-machine-api
+NAME                                            READY   STATUS
+ci-ln-14rihvk-1d09d-q7862-worker-nic-centralus1-9mw88   0/1     Pending
+$ oc logs -n openshift-machine-api machine-controller-0
+E1003 07:32:21.097221       1 controller.go:129] Unable to set scale from zero annotations: unknown instance type: %sStandard_D8s_v5
+E1003 07:32:21.097234       1 controller.go:130] Autoscaling from zero will not work. To fix this, manually populate machine annotations for your instance type: %v[machine.openshift.io/vCPU machine.openshift.io/memoryMb machine.openshift.io/GPU]
+panic: runtime error: invalid memory address or nil pointer dereference
+[signal SIGSEGV: segmentation violation code=0x1 addr=0x28 pc=0x18aa08e]
+'''
+[case.turns.expect]
+candidates_any = ["solutions/6978943"]
+selected_any = ["solutions/6978943"]
+match = ["exact"]
+cited_any = ["solutions/6978943"]
+facts = ["Disable acceleratedNetworking in the MachineSet spec", "Change the vmSize to a supported type (e.g., Standard_D8s_v5 is unsupported for autoscaling)", "The error \"unknown instance type: %sStandard_D8s_v5\" indicates the instance type is not recognized for autoscaling"]
+product = "Red Hat OpenShift Container Platform"
+
+[[case]]
+id = "gen_5320331"
+split = "dev"
+status = "draft"
+tags = ["generated", "solution", "customer-voice"]
+source = "http://192.168.1.211:8080/solutions/5320331"
+# title: Error "manifest blob unknown" "blob unknown to registry" while pushing images to registry in OpenShift 4
+
+[[case.turns]]
+text = "I was trying to push a Docker image to our OpenShift 4 registry and it just failed with a message that the manifest was unknown. I tried it from different machines and it still happens. What could be wrong?"
+[case.turns.expect]
+candidates_any = ["solutions/5320331"]
+selected_any = ["solutions/5320331"]
+match = ["exact"]
+cited_any = ["solutions/5320331"]
+facts = ["Check the internal registry pod logs with oc logs -n openshift-image-registry <pod>", "The issue is caused by using NFS as the backend storage for the internal registry", "Red Hat recommends using object storage (or block storage) instead of NFS for the registry backend"]
+product = "Red\u00a0Hat OpenShift Container Platform"
