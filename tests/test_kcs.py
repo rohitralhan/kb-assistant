@@ -23,10 +23,14 @@ def test_solution_sections_metadata_and_code():
         ("resolution", "Resolution"),
         ("root_cause", "Root Cause"),
         ("resolution", "Workaround"),
+        ("body", "Notes"),
     ]
     assert d.products == ["ExampleApp Platform"] and d.meta_source == {"product": "tag", "version": "unknown"}
     assert d.taxonomy["Tags"] == ["exampleapp_4", "sync"]
-    env, issue, res, cause, _ = d.sections
+    env, issue, res, cause, work, notes = d.sections
+    assert work.text.endswith("#### Other option\n\nLoose text after a break: use a second account.")
+    assert notes.text == "Loose text right after a heading."
+    assert "Updated" not in env.text
     assert env.text == "- ExampleApp Platform\n\n  - 4\n\n  - 5"
     assert issue.code == ["exampletool: permission denied (code 13)"]
     assert res.sid == "solutions/42#resolution" and "not included" not in res.text

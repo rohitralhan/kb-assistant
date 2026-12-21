@@ -120,9 +120,11 @@ def _children(el: lxml_html.HtmlElement, t: _Text, with_text: bool = True) -> No
         _element(c, t)
 
 
-def render(nodes: list[lxml_html.HtmlElement]) -> tuple[str, list[str]]:
-    """Text of the nodes (blocks separated by blank lines) and their code blocks, verbatim."""
+def render(nodes: list[lxml_html.HtmlElement], lead: str = "") -> tuple[str, list[str]]:
+    """Text of the nodes (blocks separated by blank lines) and their code blocks, verbatim; `lead` is loose text
+    that comes before the first node."""
     t = _Text()
+    t.buf = lead
     for n in nodes:
         _element(n, t)
     t.flush()

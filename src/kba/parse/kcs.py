@@ -43,14 +43,18 @@ def _status(main: lxml_html.HtmlElement) -> str | None:
 
 
 def _groups(main: lxml_html.HtmlElement) -> list[tuple[lxml_html.HtmlElement | None, list]]:
-    """Split the content into (h2, nodes) groups; nodes before the first h2 get None. Stops at the taxonomy."""
+    """Split the content into (h2, nodes) groups; nodes before the first h2 get None. Stops at the taxonomy.
+
+    Before the first h2 only content elements count (the header holds the title, status and date). After it every
+    element counts, because text can sit loose after an element (for example after a <br>) and render() keeps tails.
+    """
     groups: list[tuple[lxml_html.HtmlElement | None, list]] = [(None, [])]
     for el in main:
         if el.tag == "section" and "taxonomy-fields" in (el.get("class") or ""):
             break
         if el.tag == "h2":
             groups.append((el, []))
-        elif el.tag in CONTENT_TAGS:
+        elif groups[-1][0] is not None or el.tag in CONTENT_TAGS:
             groups[-1][1].append(el)
     return groups
 
@@ -61,7 +65,7 @@ def _sections(main: lxml_html.HtmlElement, doc_id: str, kind: str, title: str) -
         heading = h2.text_content().strip() if h2 is not None else title
         if TOC_HEADING.match(heading):
             continue
-        text, code = render(nodes)
+        text, code = render(nodes, lead=(h2.tail or "") if h2 is not None else "")
         if not text:
             continue
         hid = h2.get("id") if h2 is not None else None
