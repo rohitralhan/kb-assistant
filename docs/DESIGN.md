@@ -117,6 +117,9 @@ Per turn:
 8. **Render**: chat markdown from the JSON (steps, commands, "Source:" lines) and the speech text (<= 2 sentences,
    no markdown). match=none: "no exact match" plus up to 3 closest titles and URLs.
 9. **Trace**: one JSON per turn with every stage's input, output, scores and timings; returned by the API and stored.
+   **Phase 4: mask secrets** in traces, logs and errors before they are stored or returned. Patterns at least: `sk-...`,
+   `eyJ...` (JWT), `nvapi-...` (NVIDIA NGC keys: one appears verbatim in a cached KB page, so retrieved source text can
+   carry a real key), `*_KEY`, `*_SECRET`, `Authorization:` headers. Add new patterns here when found.
 
 ## 6a. Retrieval and generation techniques (decided; "test" items are settled by the phase 3 bake-off)
 
