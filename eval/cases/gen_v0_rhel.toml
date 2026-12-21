@@ -107,7 +107,7 @@ source = "http://192.168.1.211:8080/solutions/6167692"
 # title: FRR: Unable to configure OSPF in multi-instance mode
 
 [[case.turns]]
-text = "After upgrading to RHEL 8.4, I can’t see my OSPF instances in the running config when I try to configure OSPF in multi‑instance mode."
+text = "After upgrading to RHEL 8.4, I can’t see my OSPF instances in the running config when I try to configure OSPF in multi-instance mode."
 [case.turns.expect]
 candidates_any = ["solutions/6167692"]
 selected_any = ["solutions/6167692"]
@@ -149,7 +149,7 @@ candidates_any = ["solutions/7003031"]
 selected_any = ["solutions/7003031"]
 match = ["exact"]
 cited_any = ["solutions/7003031"]
-facts = ["Check that all packages are up‑to‑date", "Use `rpm -qa | grep -e sssd -e adcli -e openldap` to verify installed versions", "The error is caused by a mismatch of the SASL library version (expected 2.1.27, got 2.1.26) and a segfault in libglib-2.0", "Updating the system to the latest packages resolves the issue"]
+facts = ["Check that all packages are up-to-date", "Use `rpm -qa | grep -e sssd -e adcli -e openldap` to verify installed versions", "The error is caused by a mismatch of the SASL library version (expected 2.1.27, got 2.1.26) and a segfault in libglib-2.0", "Updating the system to the latest packages resolves the issue"]
 product = "Red Hat Enterprise Linux"
 
 [[case]]
@@ -167,7 +167,7 @@ candidates_any = ["solutions/6130241"]
 selected_any = ["solutions/6130241"]
 match = ["exact"]
 cited_any = ["solutions/6130241"]
-facts = ["nm-cloud-setup.service reconfigures networking on RHEL 8.4 EC2 AMI", "Disabling nm-cloud-setup.service and nm-cloud-setup.timer fixes the route issue", "Use systemctl disable nm-cloud-setup.service and systemctl disable nm-cloud-setup.timer"]
+facts = ["nm-cloud-setup.service reconfigures networking on RHEL 8.4 EC2 AMI", "Disabling nm-cloud-setup.service and nm-cloud-setup.timer fixes the route issue", "Use systemctl disable nm-cloud-setup.service and systemctl disable nm-cloud-setup.timer"]
 product = "Red Hat Enterprise Linux"
 
 [[case]]
@@ -238,13 +238,13 @@ source = "http://192.168.1.211:8080/solutions/6481061"
 # title: TCP sender waits 200ms to send data when receiver transmits small window
 
 [[case.turns]]
-text = "Why does my TCP sender pause for 200 ms after the receiver sets a small SO_RCVBUF?"
+text = "Why does my TCP sender pause for 200 ms after the receiver sets a small SO_RCVBUF?"
 [case.turns.expect]
 candidates_any = ["solutions/6481061"]
 selected_any = ["solutions/6481061"]
 match = ["exact"]
 cited_any = ["solutions/6481061"]
-facts = ["net.ipv4.tcp_adv_win_scale=1 causes large initial advertised window (29200)", "receiver sets SO_RCVBUF to 1024 after connect()", "sender waits 200 ms after ACK before sending more data", "setting net.ipv4.tcp_adv_win_scale=2 makes advertised window ≈1.5×recv buffer, avoiding 200 ms delay"]
+facts = ["net.ipv4.tcp_adv_win_scale=1 causes large initial advertised window (29200)", "receiver sets SO_RCVBUF to 1024 after connect()", "sender waits 200 ms after ACK before sending more data", "setting net.ipv4.tcp_adv_win_scale=2 makes advertised window ≈1.5×recv buffer, avoiding 200 ms delay"]
 product = "Red Hat Enterprise Linux"
 
 [[case]]
@@ -256,7 +256,7 @@ source = "http://192.168.1.211:8080/solutions/6481061"
 # title: TCP sender waits 200ms to send data when receiver transmits small window
 
 [[case.turns]]
-text = "When the receiver sets SO_RCVBUF before connect(), the sender does not wait 200 ms and the transfer is fast."
+text = "When the receiver sets SO_RCVBUF before connect(), the sender does not wait 200 ms and the transfer is fast."
 [case.turns.expect]
 match = ["partial", "none"]
 # near miss: the same symptom, another version or setup; this document must not be an exact match
@@ -324,7 +324,7 @@ source = "http://192.168.1.211:8080/solutions/7144282"
 # title: ns-slapd crashes with segmentation fault (SIGSEGV) in libdb-5.3.so in RHEL 8 IdM environment
 
 [[case.turns]]
-text = "I have a large 389‑DS instance running on RHEL 8.10, and every few minutes the Directory Server stops with a segfault. I see a message about a huge BER element and the crash seems to happen in the database component. I tried restarting the service but it just crashes again. What can I do to stop this from happening?"
+text = "I have a large 389-DS instance running on RHEL 8.10, and every few minutes the Directory Server stops with a segfault. I see a message about a huge BER element and the crash seems to happen in the database component. I tried restarting the service but it just crashes again. What can I do to stop this from happening?"
 [case.turns.expect]
 candidates_any = ["solutions/7144282"]
 selected_any = ["solutions/7144282"]

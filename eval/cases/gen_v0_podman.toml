@@ -41,7 +41,7 @@ source = "http://192.168.1.211:8080/solutions/5117111"
 # title: Running sudo before Buildah while logging in a registry results in a failure
 
 [[case.turns]]
-text = "When I run sudo buildah from a Red Hat registry after logging in with podman, I get an \"invalid username/password\" error."
+text = "When I run sudo buildah from a Red Hat registry after logging in with podman, I get an \"invalid username/password\" error."
 [case.turns.expect]
 candidates_any = ["solutions/5117111"]
 selected_any = ["solutions/5117111"]
@@ -95,7 +95,7 @@ source = "http://192.168.1.211:8080/solutions/7106322"
 # title: Why are rootless containers unable to connect to a service running on the container host after upgrading to Podman 5.2.X
 
 [[case.turns]]
-text = "Rootless containers can’t reach a host service after upgrading to Podman 5.2 on RHEL 9.5"
+text = "Rootless containers can’t reach a host service after upgrading to Podman 5.2 on RHEL 9.5"
 [case.turns.expect]
 candidates_any = ["solutions/7106322"]
 selected_any = ["solutions/7106322"]
@@ -113,7 +113,7 @@ source = "http://192.168.1.211:8080/solutions/6384241"
 # title: How do I install a package on a ubi-micro container using the container host's repositories?
 
 [[case.turns]]
-text = "How do I install a package inside a ubi‑micro container using the host’s repositories?"
+text = "How do I install a package inside a ubi-micro container using the host’s repositories?"
 [case.turns.expect]
 candidates_any = ["solutions/6384241"]
 selected_any = ["solutions/6384241"]
@@ -169,7 +169,7 @@ candidates_any = ["solutions/4159321"]
 selected_any = ["solutions/4159321"]
 match = ["exact"]
 cited_any = ["solutions/4159321"]
-facts = ["Rootless podman requires the binaries newuidmap and newgidmap", "These binaries are missing on RHEL 7.6 and earlier", "Rootless containers are supported only on RHEL 7.8GA and later"]
+facts = ["Rootless podman requires the binaries newuidmap and newgidmap", "These binaries are missing on RHEL 7.6 and earlier", "Rootless containers are supported only on RHEL 7.8GA and later"]
 product = "Red Hat Enterprise Linux"
 
 [[case]]

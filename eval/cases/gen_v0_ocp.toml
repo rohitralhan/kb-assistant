@@ -131,7 +131,7 @@ candidates_any = ["solutions/7008905"]
 selected_any = ["solutions/7008905"]
 match = ["exact"]
 cited_any = ["solutions/7008905"]
-facts = ["oc edit cloudcredential cluster", "metadata:\n  annotations:\n    cloudcredential.openshift.io/upgradeable-to: <version_number>", "<version_number> is the target release like 4.16.2", "For EUS‑to‑EUS upgrades you must repeat the annotation for each intermediate release", "The annotation change triggers the Upgradable status to become True"]
+facts = ["oc edit cloudcredential cluster", "metadata:\n  annotations:\n    cloudcredential.openshift.io/upgradeable-to: <version_number>", "<version_number> is the target release like 4.16.2", "For EUS-to-EUS upgrades you must repeat the annotation for each intermediate release", "The annotation change triggers the Upgradable status to become True"]
 product = "Red Hat OpenShift Container Platform"
 
 [[case]]
@@ -143,13 +143,13 @@ source = "http://192.168.1.211:8080/solutions/6965211"
 # title: CRI-O service constantly crashes in an endless loop in Red Hat OpenShift 4
 
 [[case.turns]]
-text = "I tried to start my OpenShift worker node, but it never becomes ready. The kubelet keeps restarting and I see a lot of core dumps. I can’t figure out why CRI‑O is dying over and over again."
+text = "I tried to start my OpenShift worker node, but it never becomes ready. The kubelet keeps restarting and I see a lot of core dumps. I can’t figure out why CRI-O is dying over and over again."
 [case.turns.expect]
 candidates_any = ["solutions/6965211"]
 selected_any = ["solutions/6965211"]
 match = ["exact"]
 cited_any = ["solutions/6965211"]
-facts = ["A corruption occurred on the bbolt database used by CRI‑O", "CRI‑O panics producing a crash dump", "The node stays in NotReady state", "The kubelet service restarts continuously", "The stack trace shows a panic in github.com/cri‑o/cri‑o/vendor/go.etcd.io/bbolt.(*freelist).read"]
+facts = ["A corruption occurred on the bbolt database used by CRI-O", "CRI-O panics producing a crash dump", "The node stays in NotReady state", "The kubelet service restarts continuously", "The stack trace shows a panic in github.com/cri-o/cri-o/vendor/go.etcd.io/bbolt.(*freelist).read"]
 product = "Red Hat OpenShift Container Platform"
 
 [[case]]
@@ -193,7 +193,7 @@ source = "http://192.168.1.211:8080/solutions/7006149"
 # title: PAC GithAuth Secrets are Missing Owner References.
 
 [[case.turns]]
-text = "I’m using OpenShift Pipelines and after I delete a PipelineRun, the GitAuth token secret stays around and I can’t delete it manually. I think it’s a garbage‑collection issue but I’m not sure why it’s happening."
+text = "I’m using OpenShift Pipelines and after I delete a PipelineRun, the GitAuth token secret stays around and I can’t delete it manually. I think it’s a garbage-collection issue but I’m not sure why it’s happening."
 [case.turns.expect]
 candidates_any = ["solutions/7006149"]
 selected_any = ["solutions/7006149"]
@@ -338,7 +338,7 @@ candidates_any = ["solutions/6025211"]
 selected_any = ["solutions/6025211"]
 match = ["exact"]
 cited_any = ["solutions/6025211"]
-facts = ["Use a user‑assigned managed identity to access Azure Storage", "Red Hat is tracking this feature in RHBZ #RFE‑1773", "The feature is planned for a future release of OpenShift Container Platform 4"]
+facts = ["Use a user-assigned managed identity to access Azure Storage", "Red Hat is tracking this feature in RHBZ #RFE-1773", "The feature is planned for a future release of OpenShift Container Platform 4"]
 product = "Red\u00a0Hat OpenShift Container Platform"
 
 [[case]]
@@ -402,5 +402,5 @@ candidates_any = ["solutions/5320331"]
 selected_any = ["solutions/5320331"]
 match = ["exact"]
 cited_any = ["solutions/5320331"]
-facts = ["Check the internal registry pod logs with oc logs -n openshift-image-registry <pod>", "The issue is caused by using NFS as the backend storage for the internal registry", "Red Hat recommends using object storage (or block storage) instead of NFS for the registry backend"]
+facts = ["Check the internal registry pod logs with oc logs -n openshift-image-registry <pod>", "The issue is caused by using NFS as the backend storage for the internal registry", "Red Hat recommends using object storage (or block storage) instead of NFS for the registry backend"]
 product = "Red\u00a0Hat OpenShift Container Platform"

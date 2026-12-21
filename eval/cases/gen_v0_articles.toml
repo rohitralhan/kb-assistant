@@ -67,7 +67,7 @@ source = "http://192.168.1.211:8080/articles/7136179"
 # title: Using RHAI trainers for progress tracking and checkpointing
 
 [[case.turns]]
-text = "I’m using Kubeflow on a bare‑metal cluster and want to enable checkpointing, but I don’t have a shared filesystem."
+text = "I’m using Kubeflow on a bare-metal cluster and want to enable checkpointing, but I don’t have a shared filesystem."
 [case.turns.expect]
 match = ["partial", "none"]
 # near miss: the same symptom, another version or setup; this document must not be an exact match
@@ -105,7 +105,7 @@ candidates_any = ["articles/7783"]
 selected_any = ["articles/7783"]
 match = ["exact"]
 cited_any = ["articles/7783"]
-facts = ["Use the kernel parameter pci=nommconf", "Enter it at the boot prompt: boot: linux pci=nommconf", "The parameter is not needed for RHEL 5.2 or newer"]
+facts = ["Use the kernel parameter pci=nommconf", "Enter it at the boot prompt: boot: linux pci=nommconf", "The parameter is not needed for RHEL 5.2 or newer"]
 product = "Red Hat Enterprise Linux"
 
 [[case]]
@@ -117,11 +117,11 @@ source = "http://192.168.1.211:8080/articles/2153451"
 # title: Red Hat Enterprise Linux 6 & 7 FasTrack program deprecation
 
 [[case.turns]]
-text = "Why is Red Hat ending the FasTrack update process?"
+text = "Why is Red Hat ending the FasTrack update process?"
 [case.turns.expect]
 candidates_any = ["articles/2153451"]
 selected_any = ["articles/2153451"]
 match = ["exact"]
 cited_any = ["articles/2153451"]
-facts = ["FasTrack was a process that released non‑security, lower priority updates between regular minor releases.", "Red Hat is deprecating FasTrack because its development process now reviews low‑risk items for inclusion in regular minor releases or urgent batch updates.", "No new issues will be proposed for FasTrack; existing errata may still be released.", "The official deprecation will affect the 7.3 and 6.9 minor releases.", "For non‑urgent bugs that can’t wait for the next minor release, customers should contact their Red Hat Support representative for an accelerated fix via the regular batch update process."]
+facts = ["FasTrack was a process that released non-security, lower priority updates between regular minor releases.", "Red Hat is deprecating FasTrack because its development process now reviews low-risk items for inclusion in regular minor releases or urgent batch updates.", "No new issues will be proposed for FasTrack; existing errata may still be released.", "The official deprecation will affect the 7.3 and 6.9 minor releases.", "For non-urgent bugs that can’t wait for the next minor release, customers should contact their Red Hat Support representative for an accelerated fix via the regular batch update process."]
 product = "Red\u00a0Hat Enterprise Linux"

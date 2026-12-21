@@ -15,7 +15,7 @@ candidates_any = ["solutions/7058746"]
 selected_any = ["solutions/7058746"]
 match = ["exact"]
 cited_any = ["solutions/7058746"]
-facts = ["Red Hat does not support Docker Engine on OpenShift 4", "Podman can expose a Docker‑compatible API via /var/run/podman.sock", "Enabling podman.service on worker nodes requires a MachineConfig that labels the node and reboots the node", "A ServiceAccount with spc_t SELinux context and hostDirVolumePlugin is needed to mount the podman socket", "Using podman --remote with --url unix:/var/run/docker.sock can emulate docker commands inside a pod"]
+facts = ["Red Hat does not support Docker Engine on OpenShift 4", "Podman can expose a Docker-compatible API via /var/run/podman.sock", "Enabling podman.service on worker nodes requires a MachineConfig that labels the node and reboots the node", "A ServiceAccount with spc_t SELinux context and hostDirVolumePlugin is needed to mount the podman socket", "Using podman --remote with --url unix:/var/run/docker.sock can emulate docker commands inside a pod"]
 product = "Red\u00a0Hat OpenShift Container Platform"
 
 [[case]]

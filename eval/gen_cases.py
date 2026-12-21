@@ -65,6 +65,21 @@ def doc_text(d: dict, limit: int = 6000) -> str:
     return "\n\n".join(parts)[:limit]
 
 
+# Model output often has non-breaking spaces and hyphens; they break exact matching (product, commands, phrases).
+PLAIN = str.maketrans({"\u00a0": " ", "\u202f": " ", "\u2007": " ", "\u2011": "-"})
+
+
+def plain(value):
+    """The value with non-breaking spaces and hyphens replaced, in every string of nested lists and dicts."""
+    if isinstance(value, str):
+        return value.translate(PLAIN)
+    if isinstance(value, list):
+        return [plain(v) for v in value]
+    if isinstance(value, dict):
+        return {k: plain(v) for k, v in value.items()}
+    return value
+
+
 def words(text: str) -> list[str]:
     return re.findall(r"[a-z0-9]+", text.lower())
 
@@ -141,7 +156,7 @@ def ask(client: httpx.Client, text: str, usage: dict, prompt: str = PROMPT, requ
             data = r.json()
             for k in ("prompt_tokens", "completion_tokens"):
                 usage[k] = usage.get(k, 0) + data.get("usage", {}).get(k, 0)
-            v = first_json(data["choices"][0]["message"]["content"] or "")
+            v = plain(first_json(data["choices"][0]["message"]["content"] or ""))
             if all(v.get(k) for k in required) and (prompt != PROMPT or isinstance(v.get("facts"), list)):
                 return v
             last = ValueError(f"incomplete answer: {list(v)}")

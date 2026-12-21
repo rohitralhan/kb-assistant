@@ -83,7 +83,7 @@ source = "http://192.168.1.211:8080/solutions/7139189"
 # title: RHOAI: How to modify memory and cpu resources for oauth-proxy sidecar container?
 
 [[case.turns]]
-text = "I deployed a new large language model that uses token authentication, and the oauth-proxy container keeps crashing with an out‑of‑memory error. I tried increasing resources but it keeps resetting to the defaults."
+text = "I deployed a new large language model that uses token authentication, and the oauth-proxy container keeps crashing with an out-of-memory error. I tried increasing resources but it keeps resetting to the defaults."
 [case.turns.expect]
 candidates_any = ["solutions/7139189"]
 selected_any = ["solutions/7139189"]
@@ -112,7 +112,7 @@ candidates_any = ["solutions/7147173"]
 selected_any = ["solutions/7147173"]
 match = ["exact"]
 cited_any = ["solutions/7147173"]
-facts = ["The error is logged by odh-model-controller when it sees an InferenceService without the model‑registry label", "The InferenceService is still healthy and serving correctly", "The log level was mistakenly set to ERROR but should be INFO", "No workaround is needed; just ignore the message or upgrade to RHOAI 3.5+", "Do not add model‑registry labels to standalone KServe InferenceServices"]
+facts = ["The error is logged by odh-model-controller when it sees an InferenceService without the model-registry label", "The InferenceService is still healthy and serving correctly", "The log level was mistakenly set to ERROR but should be INFO", "No workaround is needed; just ignore the message or upgrade to RHOAI 3.5+", "Do not add model-registry labels to standalone KServe InferenceServices"]
 product = "Red Hat OpenShift AI"
 
 [[case]]
@@ -192,7 +192,7 @@ source = "http://192.168.1.211:8080/solutions/7148512"
 # title: RHOAI: In disconnected environment coverting LLM model to OCI using async-upload is failing
 
 [[case.turns]]
-text = "I’m trying to copy a model from S3 to our private Quay registry using the async‑upload job, but it keeps failing with a DNS lookup error for Docker Hub. I’ve already set up ImageTagMirrorSet, but the job still can’t pull busybox:latest."
+text = "I’m trying to copy a model from S3 to our private Quay registry using the async-upload job, but it keeps failing with a DNS lookup error for Docker Hub. I’ve already set up ImageTagMirrorSet, but the job still can’t pull busybox:latest."
 [case.turns.expect]
 candidates_any = ["solutions/7148512"]
 selected_any = ["solutions/7148512"]

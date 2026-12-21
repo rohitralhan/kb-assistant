@@ -3,7 +3,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "eval"))
 
-from gen_cases import doc_filter_text, shared_phrase, version_text
+from gen_cases import doc_filter_text, plain, shared_phrase, version_text
 
 
 def test_shared_phrase_finds_a_four_word_run():
@@ -24,3 +24,8 @@ def test_doc_filter_text_uses_title_environment_and_tags():
         "sections": [{"type": "environment", "text": "ExampleApp 4 with exampletool"}, {"type": "issue", "text": "no"}],
     }
     assert doc_filter_text(d) == "T\nExampleApp 4 with exampletool\ncontainers"
+
+
+def test_plain_replaces_non_breaking_characters_everywhere():
+    v = {"product": "Red\u00a0Hat", "facts": ["read\u2011only", "a\u202fb"], "n": 1}
+    assert plain(v) == {"product": "Red Hat", "facts": ["read-only", "a b"], "n": 1}
